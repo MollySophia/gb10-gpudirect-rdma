@@ -170,13 +170,13 @@ The following are selected results from 50 timed calls. Values are **TFLOP/s**; 
 
 | Weight size | N | Device | Device-direct | HOST_NUMA |
 |---:|---:|---:|---:|---:|
-| 8 MiB | 16 | **10.84** | **10.80** | 1.29 |
-| 8 MiB | 32 | **20.71** | **20.78** | 2.48 |
-| 8 MiB | 64 | **30.99** | **30.95** | 2.57 |
-| 8 MiB | 128 | **51.50** | **50.65** | 4.95 |
-| 16 MiB | 128 | **53.67** | **53.80** | 7.67 |
-| 32 MiB | 128 | 28.25 | 28.23 | **36.72** |
-| 64 MiB | 128 | 26.20 | 26.48 | **35.28** |
+| 8 MiB | 16 | **10.84 TFLOP/s** | **10.80 TFLOP/s** | 1.29 TFLOP/s |
+| 8 MiB | 32 | **20.71 TFLOP/s** | **20.78 TFLOP/s** | 2.48 TFLOP/s |
+| 8 MiB | 64 | **30.99 TFLOP/s** | **30.95 TFLOP/s** | 2.57 TFLOP/s |
+| 8 MiB | 128 | **51.50 TFLOP/s** | **50.65 TFLOP/s** | 4.95 TFLOP/s |
+| 16 MiB | 128 | **53.67 TFLOP/s** | **53.80 TFLOP/s** | 7.67 TFLOP/s |
+| 32 MiB | 128 | 28.25 TFLOP/s | 28.23 TFLOP/s | **36.72 TFLOP/s** |
+| 64 MiB | 128 | 26.20 TFLOP/s | 26.48 TFLOP/s | **35.28 TFLOP/s** |
 
 At 8 MiB and N=128, device-direct reaches **50.65 TFLOP/s**, compared with **51.50 TFLOP/s** for ordinary device memory and **4.95 TFLOP/s** for HOST_NUMA. Real Tensor Core GEMM therefore exhibits the same hot-weight L2 reuse, and device-direct preserves ordinary device-allocation performance.
 
