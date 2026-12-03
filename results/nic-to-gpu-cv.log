@@ -1,0 +1,3 @@
+RM allocation class=0x3e object=0x5c00008c
+push connection ready: device=rocep1s0f0 bytes=2097152
+cpu_free,transfers,20,bytes,2097152,total_ms,18.487228,payload_GB_s,2.269,mismatches,524288,discard_used,0,writeback,0,write_through,0,volatile_load,1,local_cpu_wqe,0,local_cpu_cq_poll,0

@@ -1,8 +1,10 @@
-# GB10 GPUDirect RDMA: `cudaMalloc` for the GPU, CPU, and NIC
+# GB10 GPUDirect RDMA experiments: NIC / CPU accessible `cudaMalloc` buffer with limitations
 
 [简体中文](README_zh.md)
 
 ## TL;DR
+
+This is not a complete GPUDirect RDMA implementation: the direct path requires an explicit `discard.global.L2` after RDMA writes before the GPU consumes the data, rather than providing transparent coherence.
 
 The strongest use case is **an externally populated, GPU-resident cache whose hot contents are read repeatedly**. RDMA fills or replaces cache slots, while the GPU continues to use the ordinary device-memory path and benefits from L2 reuse.
 

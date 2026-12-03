@@ -1,0 +1,2 @@
+push connection ready: device=rocep65s0f0 bytes=2097152
+push_server,transfers,20,bytes,2097152,total_ms,62.164680,payload_GB_s,0.675

@@ -1,0 +1,5 @@
+[64740.187567] gb10_p2p: peer=0000:01:00.0 range[31] phys=0x8d0b20000 dma=0xfdfc470000 size=0x10000
+[65431.906306] gb10_p2p: memdesc=ffff0004713c8008 addr_space=1 gpu_cache=0 p2p_cache=1 cpu_cache=1 gpu_snoop=0 cpu_snoop=0 non_io_coherent=0 full_coherent=1 subdevices=1
+[65431.906318] gb10_p2p: va=0x32ee00000 client=0xc1d008b3 memory=0x5c00008c dup=0xcaf00085 ranges=32 static=1 type=0 cache_type=1 can_mmap=1 read_only=0
+[65431.906327] gb10_p2p: peer=0000:01:00.0 range[0] phys=0x87f350000 dma=0xfec9870000 size=0x10000
+[65431.906334] gb10_p2p: peer=0000:01:00.0 range[31] phys=0x4676f0000 dma=0xfec9680000 size=0x10000
