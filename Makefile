@@ -8,7 +8,7 @@ CPPFLAGS := -I$(CUDA_HOME)/include -Isrc -Ikernel
 CXXFLAGS := -O2 -Wall -Wextra -std=c++17
 
 .PHONY: all module clean
-all: $(BUILD)/selftest $(BUILD)/benchmark $(BUILD)/server
+all: $(BUILD)/selftest $(BUILD)/benchmark $(BUILD)/server $(BUILD)/cpu_free $(BUILD)/push_server
 
 module:
 	$(MAKE) -C kernel
@@ -51,6 +51,21 @@ $(BUILD)/benchmark: $(BUILD)/benchmark.o $(BUILD)/rdma.o $(BUILD)/capture.o \
 		$(BUILD)/export.o $(BUILD)/discard_l2.o $(BUILD)/discard_l2.ptx
 	$(NVCC) $(BUILD)/benchmark.o $(BUILD)/rdma.o $(BUILD)/capture.o \
 		$(BUILD)/export.o $(BUILD)/discard_l2.o -o $@ -lcuda -lcublas -libverbs -ldl
+
+$(BUILD)/push_rdma.o: src/push_rdma.cpp src/push_rdma.h src/rdma.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/push_server.o: src/push_server.cpp src/push_rdma.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/push_server: $(BUILD)/push_server.o $(BUILD)/push_rdma.o $(BUILD)/rdma.o
+	$(CXX) $^ -o $@ -libverbs
+
+$(BUILD)/cpu_free.o: src/cpu_free.cu src/push_rdma.h | $(BUILD)
+	$(NVCC) $(CPPFLAGS) -std=c++17 -O3 -arch=sm_121a -c $< -o $@
+
+$(BUILD)/cpu_free: $(BUILD)/cpu_free.o $(BUILD)/push_rdma.o $(BUILD)/rdma.o $(BUILD)/capture.o $(BUILD)/export.o
+	$(NVCC) $^ -o $@ -lcuda -libverbs -ldl
 
 clean:
 	rm -rf build

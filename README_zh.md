@@ -381,6 +381,47 @@ sudo ./benchmark tp 192.168.30.32 --rows 4096 --columns 4096 \
 
 `--mode device-direct` 可单独运行一种接收路径。为避免小 CUDA 分配被子分配器复用，device-direct 使用 Driver API `cuMemAlloc`，TP 多模式扫描会首先运行它。
 
+## 本地 CPU 退出传输循环的 push 实验
+
+仓库新增了一个 push 模式实验，让 **Spark 本地 CPU 完全退出稳态传输循环**：
+
+```text
+远端 CPU 提交设备 payload 的 RDMA WRITE
+              │
+              ▼
+远端 NIC 完成 payload 写入，再向 Spark 的 host-pinned 控制页写入序号
+              │
+              ▼
+GPU 常驻 kernel 轮询序号，执行 L2 discard、逐字校验，
+随后写入 host-pinned ack
+              │
+              ▼
+远端读到 ack 后才允许下一轮覆盖 payload
+```
+
+建连后，本地 CPU 不提交 WQE、不轮询 RDMA CQ、不复制 payload，也不为每轮传输启动 kernel。它只在开始时启动一次常驻 consumer，并在最后等待结果。
+
+递增序号、system-scope fence 和 ack 用来避免旧 flag 以及覆盖正在消费的数据。当前原型串行执行 payload/signal/ack，并做全量校验，因此吞吐不是优化后的传输结果。
+
+20 次 2 MiB 传输全部完成，**mismatch 为 0**，日志明确记录 `local_cpu_wqe=0` 和 `local_cpu_cq_poll=0`。原始输出见 `results/cpu-free.log` 和 `results/push-server.log`。
+
+远端发送端不需要 CUDA：
+
+```bash
+g++ -std=c++17 -O2 src/push_server.cpp src/push_rdma.cpp src/rdma.cpp \
+  -libverbs -o push_server
+sudo ./push_server --device rocep65s0f0 --gid 3 --transfers 20 --bytes 2097152
+```
+
+Spark 接收端：
+
+```bash
+cd build
+sudo ./cpu_free 192.168.30.32 --transfers 20 --bytes 2097152
+```
+
+这证明的是本地 CPU 不参与稳态接收路径，不是两台机器都零 CPU：远端 CPU 仍提交工作，初始化、异常恢复和最终同步仍由主机负责。
+
 ## “有 L2 discard，还能算绕过 CPU 吗？”
 
 **可以绕过 CPU 数据面，但不能宣称完全不需要 CPU 或软件同步。**
@@ -421,6 +462,9 @@ src/discard_l2.cu       GPU L2 discard kernel
 src/rdma.cpp            RC QP、TCP 控制面、双路径 RDMA READ
 src/server.cpp          远端只读矩阵、TP partial 与 KV 数据源
 src/benchmark.cu        GEMV、cuBLAS GEMM、RDMA 流水线、TP reduce 与共享 KV attention
+src/push_rdma.cpp       Push 模式 RC WRITE 与 host-pinned 信号
+src/push_server.cpp     远端 push 发送端
+src/cpu_free.cu         GPU 常驻轮询、discard 与校验
 src/user_probe.c        本机 CPU/RDMA 自测
 results/                本次实测原始输出
 ```

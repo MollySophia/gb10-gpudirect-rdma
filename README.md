@@ -381,6 +381,48 @@ sudo ./benchmark tp 192.168.30.32 --rows 4096 --columns 4096 \
 
 Use `--mode device-direct` to run one receive path. To prevent small CUDA allocations from being reused by the suballocator, device-direct uses the Driver API `cuMemAlloc`, and the TP multi-mode sweep runs it first.
 
+## Local-CPU-free push experiment
+
+The repository also contains a push-mode experiment in which the **local Spark CPU leaves the steady-state transfer loop entirely**:
+
+```text
+Remote CPU submits an RDMA WRITE of the device payload
+              │
+              ▼
+Remote NIC completes the payload WRITE, then writes a sequence number
+into the Spark's host-pinned control page
+              │
+              ▼
+A persistent GPU kernel polls the sequence, performs L2 discard,
+verifies every payload word, and writes a host-pinned acknowledgement
+              │
+              ▼
+The remote side reads the acknowledgement before starting the next round
+```
+
+After setup, the local CPU does not submit WQEs, poll RDMA CQs, copy payload data, or launch per-transfer kernels. It only launches the persistent consumer once and waits for its final completion.
+
+The sequence number and acknowledgement are necessary to prevent stale flags and overwriting a live payload. System-scope fences are used around the GPU observation and acknowledgement. The current prototype serializes payload/signal/ack and performs full payload verification, so its throughput is not an optimized transport result.
+
+Twenty 2 MiB transfers completed with **zero mismatches**. The instrumented result reports `local_cpu_wqe=0` and `local_cpu_cq_poll=0`. Raw output is in `results/cpu-free.log` and `results/push-server.log`.
+
+Build the remote sender, which needs no CUDA:
+
+```bash
+g++ -std=c++17 -O2 src/push_server.cpp src/push_rdma.cpp src/rdma.cpp \
+  -libverbs -o push_server
+sudo ./push_server --device rocep65s0f0 --gid 3 --transfers 20 --bytes 2097152
+```
+
+Run the Spark receiver after building the project:
+
+```bash
+cd build
+sudo ./cpu_free 192.168.30.32 --transfers 20 --bytes 2097152
+```
+
+This demonstrates a local-CPU-free steady-state receive path. It does not claim zero CPU involvement on both hosts: the remote CPU still submits work, and setup, error recovery, and final synchronization remain host responsibilities.
+
 ## Does L2 discard still bypass the CPU?
 
 **It bypasses the CPU data path, but it does not eliminate CPU or software synchronization.**
@@ -421,6 +463,9 @@ src/discard_l2.cu       GPU L2 discard kernel
 src/rdma.cpp            RC QPs, TCP control plane, and dual-path RDMA READ
 src/server.cpp          Remote read-only matrix, TP partial, and KV data source
 src/benchmark.cu        GEMV, cuBLAS GEMM, RDMA pipeline, TP reduce, and shared-KV attention
+src/push_rdma.cpp       Push-mode RC WRITE and host-pinned signaling
+src/push_server.cpp     Remote push sender
+src/cpu_free.cu         Persistent GPU consumer with discard and verification
 src/user_probe.c        Local CPU/RDMA self-test
 results/                Raw measurements from this machine
 ```
