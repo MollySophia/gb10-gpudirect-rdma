@@ -1,38 +1,40 @@
-# GB10 GPUDirect RDMA：让 `cudaMalloc` 同时服务 GPU、CPU 和网卡
+# GB10 GPUDirect RDMA: `cudaMalloc` for the GPU, CPU, and NIC
 
-这是一个面向 DGX Spark / GB10 的小型研究项目。它包含一个可卸载的内核探针、CPU/dma-buf 映射、双 PCIe function RDMA 测试，以及一个独立的高性能 FP16 GEMV benchmark。
+[简体中文](README_zh.md)
 
-项目回答三个问题：
+This is a small research project for DGX Spark / GB10. It contains an unloadable kernel probe, CPU dma-buf mappings, dual-PCIe-function RDMA tests, and standalone FP16 GEMV, cuBLAS GEMM, TP-shaped, and shared-prefix KV-cache benchmarks.
 
-1. 为什么普通 `cudaMalloc` 在 GB10 上不能被 CPU 或 RDMA 网卡直接访问？
-2. 能否在不改成 host-pinned memory 的情况下，让网卡直接读写设备分配，并保留 GPU L2 复用？
-3. 把 RDMA 和 GEMV 放进同一条流水线后，实际收益是多少，还需要付出什么同步代价？
+The project investigates three questions:
 
-> 这不是 NVIDIA 官方支持功能。当前代码是版本绑定的研究原型，需要 root；实验前请阅读[局限性](#局限性)。
+1. Why can't a default `cudaMalloc` allocation on GB10 be accessed directly by the CPU or an RDMA NIC?
+2. Can a NIC access a device allocation directly, without switching to host-pinned memory, while preserving GPU L2 reuse?
+3. What are the end-to-end benefits and synchronization costs when RDMA and computation are combined?
 
-## 背景：统一物理内存不等于统一访问能力
+> **This is not an NVIDIA-supported feature.** The code is a version-pinned research prototype and requires root. Read [Limitations](#limitations) before running it.
 
-GB10 的 CPU、GPU 和 CX-7 可以共享物理 DRAM，但 CUDA 分配方式决定了页表、驻留和一致性语义。默认 `cudaMalloc` 面向 GPU 优化：
+## Background: shared physical memory is not shared access semantics
 
-- GPU 可以通过 CUDA VA 正常访问；
-- CPU 不能直接解引用这个 VA；
-- 普通 `ibv_reg_mr` 无法把它注册给网卡；
-- 标准设备 dma-buf 导出和 `nvidia-peermem` 路径不可用。
+The GB10 CPU, GPU, and CX-7 can share physical DRAM, but the CUDA allocation API determines page tables, residency, and coherence semantics. A default `cudaMalloc` allocation is optimized for the GPU:
 
-常见替代方式各有取舍：
+- the GPU accesses it normally through a CUDA VA;
+- the CPU cannot simply dereference that VA;
+- ordinary `ibv_reg_mr` cannot register it with the NIC;
+- standard device dma-buf export and the `nvidia-peermem` path do not work.
 
-- `cudaMallocManaged` 支持 CPU/GPU 访问，但驻留、迁移和首次触碰会影响性能，也不能据此推断 RDMA 可用；
-- `cudaHostAllocMapped` 可以直接注册给 NIC，GPU 通过共享映射读取，但访问路径不同于设备分配；
-- `cuMemCreate(HOST_NUMA)` 可以让 CPU、GPU、NIC 使用同一内存，但 GPU 访问性能仍可能低于设备分配；
-- `cudaMalloc + host staging` 保留设备 GEMV 性能，却需要额外的 GPU↔host 复制。
+Each common alternative has trade-offs:
 
-本项目尝试另一条路：**保留原来的 `cudaMalloc` 分配，在 RM 内部找到它的物理 memdesc，再显式导出 dma-buf。**
+- `cudaMallocManaged` supports CPU/GPU access, but residency, migration, and first touch affect performance. It does not imply RDMA support.
+- `cudaHostAllocMapped` can be registered with the NIC and read by the GPU through a shared mapping, but its GPU access path differs from device memory.
+- `cuMemCreate(HOST_NUMA)` lets the CPU, GPU, and NIC use the same memory, but GPU access can still be slower than a device allocation.
+- `cudaMalloc` plus host staging preserves device-side GEMV performance at the cost of an additional GPU↔host copy.
 
-## 方法
+This project takes another approach: **keep the original device allocation, locate its physical memdesc inside RM, and explicitly export a dma-buf.**
 
-### 从 CUDA VA 到物理区间
+## Method
 
-用户态在分配时捕获当前 CUDA client 和 memory handle，内核模块随后调用同版本 NVIDIA RM 的 dma-buf 接口：
+### From a CUDA VA to physical ranges
+
+Userspace captures the current CUDA client and memory handle during allocation. The kernel module then calls the matching NVIDIA RM dma-buf functions:
 
 ```text
 hClient + hMemory
@@ -47,101 +49,101 @@ rm_dma_buf_dup_mem_handle
 rm_dma_buf_map_mem_handle
       │
       ▼
-CPU 可见的物理区间
+CPU-visible physical ranges
 ```
 
-这些 RM 函数没有作为普通内核符号导出。探针通过 kprobe 找到 `kallsyms_lookup_name`，再解析当前加载的 `nvidia.ko` 中的符号。系统驱动文件不会被替换或修改。
+These RM functions are not exported as ordinary kernel symbols. The probe uses a kprobe to locate `kallsyms_lookup_name`, then resolves symbols in the currently loaded `nvidia.ko`. The installed driver files are neither replaced nor modified.
 
-### CPU 和网卡如何使用同一 buffer
+### Sharing one buffer between the CPU and NIC
 
-得到物理区间后：
+Once the physical ranges are available:
 
-- CPU 通过 dma-buf `mmap` 得到独立 CPU VA；
-- 每个网卡 function 得到独立的 DMA 地址表；
-- CUDA 仍使用原始设备 VA。
+- the CPU gets an independent CPU VA through dma-buf `mmap`;
+- each NIC function gets an independent DMA address table;
+- CUDA continues to use the original device VA.
 
-同一个 dma-buf 在两个 PCIe function 上注册时，**不能共享同一张 DMA 地址表**。DMA 地址是相对于具体设备和 IOMMU 上下文的结果。
+When one dma-buf is registered with two PCIe functions, **they cannot share a single DMA address table**. A DMA address is specific to the device and its IOMMU context.
 
-本项目的 exporter 按 `attachment->dev` 区分设备：
+The exporter distinguishes devices using `attachment->dev`:
 
 ```text
-同一个 cudaMalloc 分配 / 同一组物理页
-                 │
-              dma-buf
-                 │
-       ┌─────────┴─────────┐
-       ▼                   ▼
-0000:01:00.0          0002:01:00.0
-rocep1s0f0            roceP2p1s0f0
-独立 sg_table          独立 sg_table
+One device allocation / one set of physical pages
+                         │
+                      dma-buf
+                         │
+               ┌─────────┴─────────┐
+               ▼                   ▼
+         0000:01:00.0          0002:01:00.0
+         rocep1s0f0            roceP2p1s0f0
+      Independent sg_table    Independent sg_table
 ```
 
-每个 attachment 第一次出现时，模块逐区间执行 `dma_map_phys`。释放时分别 `dma_unmap_phys`。因此同一 CUDA VA 和 dma-buf FD 可以在两个 PD 中分别执行 `ibv_reg_dmabuf_mr`，不需要复制 payload。
+For a device's first attachment, the module calls `dma_map_phys` for every physical range. It calls `dma_unmap_phys` separately during release. The same CUDA VA and dma-buf FD can therefore be registered with two PDs using `ibv_reg_dmabuf_mr`, without copying the payload.
 
-### RDMA 完成不等于 GPU 立即可见
+### RDMA completion does not imply GPU visibility
 
-实测中，RDMA WRITE 的 CQ 已成功，CPU 也能看到新数据，但 CUDA 仍可能读到旧的 GPU L2 内容。当前 GPU 的 `cuFlushGPUDirectRDMAWrites` 路径不能解决这个问题。
+In our tests, an RDMA WRITE completed successfully and the CPU saw the new data, while CUDA still read stale GPU L2 contents. The current `cuFlushGPUDirectRDMAWrites` path did not solve this problem.
 
-本项目在 RDMA 完成后启动一个很小的 GPU kernel：
+After RDMA completion, this project launches a small GPU kernel containing:
 
 ```ptx
 discard.global.L2 [address], 128;
 ```
 
-它丢弃目标范围内的旧 L2 行，再由 GEMV 从内存读取新数据。注意：
+This discards stale L2 lines before the consumer reads the newly written memory. Important consequences:
 
-- `discard` **不是 flush**，不会写回脏数据；
-- 它必须在 RDMA CQ 完成之后执行；
-- 如果对应缓存行仍有未写回的 GPU 修改，discard 会丢失这些修改；
-- 当前场景适合“网卡写入只读权重或输入，随后 GPU 消费”的方向；
-- GPU→NIC 方向需要单独验证 GPU 写入对 NIC 的可见性，不能照搬这个顺序。
+- `discard` **is not a flush** and does not write back dirty data;
+- it must run after the RDMA CQ completes;
+- discarding a line with unwritten GPU modifications loses those modifications;
+- it is suitable for a NIC writing read-only weights or inputs that the GPU then consumes;
+- GPU→NIC visibility requires separate validation and cannot reuse this sequence blindly.
 
-## 一个独立的高性能 GEMV
+## A standalone, high-performance GEMV
 
-benchmark 使用 FP16 权重和输入、FP32 累加与输出。实现位于 `src/benchmark.cu`：
+The benchmark in `src/benchmark.cu` uses FP16 weights and inputs, with FP32 accumulation and output:
 
-- 每个 warp 计算一行；
-- 每个线程每次用 `uint4` 读取 8 个 FP16 权重；
-- warp 内 32 lane 连续向量加载；
-- FP32 FMA 累加，warp shuffle 归约；
-- 纯 GEMV 默认矩阵为 16384×16384，权重 512 MiB，远大于 GB10 的 24 MiB L2；
-- 所有分配方式运行同一个 kernel，并与 CPU 参考结果比较。
+- one warp computes each row;
+- each thread loads eight FP16 weights per `uint4` access;
+- 32 lanes perform contiguous vector loads;
+- FP32 FMA and warp-shuffle reduction are used;
+- the default GEMV matrix is 16384×16384, or 512 MiB of weights, much larger than the GB10's 24 MiB L2;
+- every allocation method runs the same kernel and is checked against a CPU reference.
 
-它不是通用 BLAS 库，而是一个足够小、内存带宽敏感的 RDMA 消费者。
+This is not a general BLAS library. It is a small, memory-sensitive RDMA consumer.
 
-## 本机实测
+## Measurements
 
-测试环境：DGX Spark、GB10 SM 12.1、Linux `7.0.0-1025-nvidia`、NVIDIA 驱动 `580.178.04`、CX-7。以下只是这台机器和这次配置的测量结果。
+Environment: DGX Spark, GB10 SM 12.1, Linux `7.0.0-1025-nvidia`, NVIDIA driver `580.178.04`, and CX-7. These results describe only this machine and configuration.
 
-### 纯 GEMV
+### Pure GEMV
 
-512 MiB 矩阵，50 次计时，包含 GEMV kernel，不包含初始填充。表中是按权重字节数除以 kernel 时间得到的**有效吞吐**，不是对 DRAM 控制器物理带宽的独立测量。
+The matrix is 512 MiB. Timing covers 50 GEMV calls and excludes initialization. Effective throughput is weight bytes divided by kernel time; it is not an independent measurement of DRAM-controller bandwidth.
 
-| 分配方式 | GEMV 时间 | 有效吞吐 |
+| Allocation | GEMV time | Effective throughput |
 |---|---:|---:|
 | `cudaMalloc` | **2.1573 ms** | 248.9 GB/s |
 | `cudaMallocManaged` + prefetch | 3.2440 ms | 165.5 GB/s |
 | `cudaHostAllocMapped` | 2.3524 ms | 228.2 GB/s |
 | `cuMemCreate(HOST_NUMA)` | **2.0810 ms** | 258.0 GB/s |
-| `cudaMalloc` + 自定义 dma-buf | **2.1557 ms** | 249.1 GB/s |
+| `cudaMalloc` + custom dma-buf | **2.1557 ms** | 249.1 GB/s |
 
-自定义映射没有改变 CUDA VA 或 GEMV 代码。device-direct 与普通设备分配几乎相同，符合额外映射不改变 GPU 访问路径的预期。
+The custom mapping changes neither the CUDA VA nor the GEMV code. Device-direct and ordinary device allocations perform almost identically, as expected when an additional mapping does not change the GPU access path.
 
-最初使用 32 MiB 矩阵时，设备分配曾得到 318.5 GB/s。这个数字不能当作 DRAM 带宽：32 MiB 只比 24 MiB L2 稍大，重复读取同一矩阵会产生明显的 L2 命中。128 MiB 复测降至约 249.6 GB/s，512 MiB 结果约为 249 GB/s。原始输出保留在 `results/gemv.log`、`results/gemv-128mib.log` 和 `results/gemv-512mib.log`，主表只采用 512 MiB 结果。
+An initial 32 MiB test reached 318.5 GB/s for device memory. That number must not be interpreted as DRAM bandwidth: 32 MiB is only slightly larger than the 24 MiB L2, so repeated reads produced substantial L2 hits. A 128 MiB rerun produced approximately 249.6 GB/s, and the 512 MiB result is approximately 249 GB/s. Raw output is retained in `results/gemv.log`, `results/gemv-128mib.log`, and `results/gemv-512mib.log`; the main table uses the 512 MiB result.
 
-### 真实 GEMM：cuBLAS Tensor Core
+### Real GEMM: cuBLAS Tensor Cores
 
-GEMM 使用 CUDA toolkit 自带的 `cublasGemmEx`，FP16 输入、FP32 累加和输出，并启用 `CUBLAS_TENSOR_OP_MATH`。Nsight Systems 确认实际 kernel 为：
+The GEMM benchmark uses `cublasGemmEx` with FP16 inputs, FP32 accumulation/output, and `CUBLAS_TENSOR_OP_MATH`. Nsight Systems confirmed this kernel:
 
 ```text
 nvjet_sm121_hss_mma_16x32x64_16_16x16x64_tmaAB_bz_NNNN
 ```
 
-mapped host、HOST_NUMA、managed 和设备指针均被这版 cuBLAS 接受。每个模式检查 CPU 采样结果，并与其他分配逐位比较完整输出。
+This cuBLAS version accepted mapped-host, HOST_NUMA, managed, and device pointers. Every mode is checked against CPU samples, and complete outputs are compared bitwise across allocations.
 
-下面摘录 50 次计时的结果。数值为每次 GEMM 的毫秒数，越小越好：
+The following are selected results from 50 timed calls. Values are milliseconds per GEMM; lower is better.
 
-| 权重大小 | N | 设备分配 | device-direct | HOST_NUMA | HOST_NUMA / 设备时间 |
+| Weight size | N | Device | Device-direct | HOST_NUMA | HOST_NUMA / device time |
 |---:|---:|---:|---:|---:|---:|
 | 8 MiB | 16 | **0.01238** | **0.01243** | 0.10406 | **8.41×** |
 | 8 MiB | 32 | **0.01296** | **0.01292** | 0.10841 | **8.37×** |
@@ -151,95 +153,95 @@ mapped host、HOST_NUMA、managed 和设备指针均被这版 cuBLAS 接受。�
 | 32 MiB | 128 | 0.15205 | 0.15214 | **0.11698** | 0.77× |
 | 64 MiB | 128 | 0.32782 | 0.32439 | **0.24347** | 0.74× |
 
-8 MiB、N=128 时，device-direct 达到 **50.65 TFLOP/s**，普通设备分配为 **51.50 TFLOP/s**，HOST_NUMA 为 **4.95 TFLOP/s**。这说明真实 Tensor Core GEMM 同样能体现 L2 热权重复用，device-direct 也保住了普通设备分配的性能。
+At 8 MiB and N=128, device-direct reaches **50.65 TFLOP/s**, compared with **51.50 TFLOP/s** for ordinary device memory and **4.95 TFLOP/s** for HOST_NUMA. Real Tensor Core GEMM therefore exhibits the same hot-weight L2 reuse, and device-direct preserves ordinary device-allocation performance.
 
-大权重下趋势不同：32/64 MiB、N=128 时 HOST_NUMA 和 mapped host 反而更快。因此内存放置的优劣必须结合 working set 和 kernel 形状，不能把热缓存结论推广到所有 GEMM。
+The trend differs for larger weights: at 32/64 MiB and N=128, HOST_NUMA and mapped host are faster. Memory placement must be evaluated against working-set size and kernel shape; hot-cache results cannot be generalized to every GEMM.
 
-完整扫描见 `results/cublas-sweep.log`，profiler 输出见 `results/cublas-kernels.txt`。
+See `results/cublas-sweep.log` for the complete sweep and `results/cublas-kernels.txt` for profiler output.
 
-### 同一组 RDMA → GEMV 流水线
+### One RDMA → GEMV pipeline
 
-远端 server 持有一块 32 MiB FP16 权重 MR。客户端每轮通过 RDMA READ 拉取整个矩阵，再执行同一个 GEMV。双路径分别使用 `rocep1s0f0` 和 `roceP2p1s0f0`，每个 function 读取矩阵的一半。
+The remote server holds a 32 MiB FP16 weight MR. In each round, the client reads the entire matrix with RDMA READ and runs the same GEMV. The two paths use `rocep1s0f0` and `roceP2p1s0f0`, with each function reading half of the matrix.
 
-每个模式预热 3 次、计时 30 次，表中为各阶段的中位数。`total` 包含 RDMA、发布/复制和 GEMV；总吞吐按完整 32 MiB 除以总时间计算，不是纯链路带宽。
+Each mode performs three warmups and 30 timed rounds. Values are stage medians. Total time includes RDMA, publication/copy, and GEMV. Total throughput uses the full 32 MiB divided by total time; it is not pure link bandwidth.
 
-| 模式 | RDMA | 发布/复制 | GEMV | 总时间 | 总吞吐 |
+| Mode | RDMA | Publish/copy | GEMV | Total | Throughput |
 |---|---:|---:|---:|---:|---:|
-| 设备槽 + host staging | 1.7916 ms | 0.5703 ms | 0.1065 ms | 2.4683 ms | 13.59 GB/s |
-| managed + host staging | 1.7913 ms | 0.2886 ms | 0.2258 ms | 2.3062 ms | 14.55 GB/s |
-| mapped host 直接 RDMA | 1.7913 ms | 0 | 0.1497 ms | 1.9411 ms | 17.29 GB/s |
-| HOST_NUMA 直接 RDMA | 1.7913 ms | 0 | 0.1376 ms | 1.9289 ms | 17.40 GB/s |
-| **设备槽 dma-buf 直接 RDMA** | **1.6620 ms** | **0.0160 ms discard** | **0.1376 ms** | **1.8157 ms** | **18.48 GB/s** |
+| Device + host staging | 1.7916 ms | 0.5703 ms | 0.1065 ms | 2.4683 ms | 13.59 GB/s |
+| Managed + host staging | 1.7913 ms | 0.2886 ms | 0.2258 ms | 2.3062 ms | 14.55 GB/s |
+| Mapped-host direct RDMA | 1.7913 ms | 0 | 0.1497 ms | 1.9411 ms | 17.29 GB/s |
+| HOST_NUMA direct RDMA | 1.7913 ms | 0 | 0.1376 ms | 1.9289 ms | 17.40 GB/s |
+| **Device dma-buf direct RDMA** | **1.6620 ms** | **0.0160 ms discard** | **0.1376 ms** | **1.8157 ms** | **18.48 GB/s** |
 
-双 PF device-direct 与单 PF 的独立对照：
+A separate device-direct comparison shows:
 
-| device-direct | 总时间 | 总吞吐 |
+| Device-direct | Total time | Throughput |
 |---|---:|---:|
-| 单 PF，50 次计时 | 3.4726 ms | 9.66 GB/s |
-| 双 PF，30 次计时 | 1.8157 ms | **18.48 GB/s** |
+| Single PF, 50 timed rounds | 3.4726 ms | 9.66 GB/s |
+| Dual PF, 30 timed rounds | 1.8157 ms | **18.48 GB/s** |
 
-在这组测试里，双 PF 吞吐约为单 PF 的 **1.91 倍**。device-direct 比 mapped 高不了数量级，因为 mapped/HOST_NUMA 本身已经是有效的零拷贝路径；真正的额外收益是保留设备分配语义、避免 host staging，以及在权重存在重复使用时继续利用 GPU L2。
+Dual-PF throughput is approximately **1.91×** the single-PF result. Device-direct is not dramatically faster than mapped memory because mapped/HOST_NUMA are already valid zero-copy paths. Its additional benefit is preserving device-allocation semantics, avoiding host staging, and retaining GPU L2 reuse when weights are accessed repeatedly.
 
-原始输出见 `results/gemv-512mib.log`、`results/pipeline.log`、`results/pipeline-single-pf.log` 和 `results/selftest.log`。流水线仍使用 32 MiB 矩阵，因此其 GEMV 阶段也包含 L2 命中；表中的总吞吐是应用 payload 吞吐，不是 DRAM 带宽。
+Raw output is in `results/gemv-512mib.log`, `results/pipeline.log`, `results/pipeline-single-pf.log`, and `results/selftest.log`. The pipeline still uses a 32 MiB matrix, so its GEMV stage also benefits from L2 hits. Reported total throughput is application payload throughput, not DRAM bandwidth.
 
-## TP-shaped 微基准：本地 GEMM + activation RDMA + reduce
+## TP-shaped benchmark: local GEMM + activation RDMA + reduce
 
-标准多机 TP 通常让权重分片常驻 GPU，网络传输 activation partial，而不是每层重新拉取权重。为覆盖这一结构，项目增加了 row-parallel 风格的微基准：
+Conventional multi-node TP keeps weight shards resident on GPUs and exchanges activation partials over the network, rather than fetching weights for every layer. The project includes a row-parallel-style microbenchmark:
 
 ```text
-本地 cuBLAS GEMM：partial = X × W_local
+Local cuBLAS GEMM: partial = X × W_local
               │
-              │ 提交 GEMM 后启动 RDMA
+              │ Start RDMA after submitting the GEMM
               ▼
-RDMA READ 远端 FP32 partial
-              │
-              ▼
-必要的 host copy 或 device L2 discard
+RDMA READ of the remote FP32 partial
               │
               ▼
-GPU reduce：local + remote
+Required host copy or device L2 discard
+              │
+              ▼
+GPU reduce: local + remote
 ```
 
-本地权重始终使用设备分配，避免把权重放置差异混入 TP activation 测试。GEMM 和 RDMA 可以重叠，阶段计时有重叠，不能直接相加；总时间是每轮主机起点到 GPU reduce 完成。
+The local weights always use device memory, so weight placement does not confound the TP activation test. GEMM and RDMA can overlap. Stage timings overlap and are not additive; total time runs from the host-side start of each round until GPU reduction completes.
 
-### 实测每层时间
+### Measured time per layer
 
-本地形状为 `M=4096, K=4096`，双 PF，activation 为 `M × N × FP32`。数值为毫秒/轮，越小越好：
+The local shape is `M=4096, K=4096`, with two PFs and an `M × N × FP32` activation. Values are milliseconds per round; lower is better.
 
-| N | 每轮 activation | device-direct | host staging | mapped host | HOST_NUMA |
+| N | Activation per round | Device-direct | Host staging | Mapped host | HOST_NUMA |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 16 KiB | 0.2045 | 0.1871 | **0.1758** | 0.1867 |
 | 16 | 256 KiB | 0.1485 | 0.1565 | **0.1448** | 0.1478 |
 | 128 | 2 MiB | 0.2215 | 0.2492 | **0.2018** | 0.2102 |
 | 512 | 8 MiB | 0.7706 | 0.8897 | **0.7438** | 0.7515 |
 
-N=128 时 direct 比 staging 时间低约 11%，N=512 时低约 13%；activation 越大，消除 staging 复制的价值越明显。但 mapped host 在这组只读一次的 activation 上仍然最快，说明 device-direct 不是所有 TP 通信形状下的默认最优解。
+At N=128 and N=512, direct reduces elapsed time by approximately 11% and 13% compared with staging. The value of eliminating staging grows with activation size. Mapped host is nevertheless fastest for these read-once activations, demonstrating that device-direct is not the default optimum for every TP communication shape.
 
-N=1 时 RDMA 本身只有约 7.6 µs，大部分时间是 GEMM、同步和 reduce，双 PF 无法把小消息延迟变成带宽优势。这符合 decode 与 prefill 的区别。
+At N=1, RDMA itself takes only about 7.6 µs. GEMM, synchronization, and reduction dominate, so dual PFs cannot turn small-message latency into a bandwidth advantage. This is consistent with the difference between decode and prefill.
 
-所有模式都通过 CPU 采样校验和完整输出逐位比较。原始结果见 `results/tp-n1.log`、`results/tp-n16.log`、`results/tp-n128.log`、`results/tp-n512.log`。
+Every mode passes CPU sample checks and bitwise full-output comparisons. Raw results are in `results/tp-n1.log`, `results/tp-n16.log`, `results/tp-n128.log`, and `results/tp-n512.log`.
 
-**边界：这是 TP-shaped 通信微基准，不是完整分布式 TP 引擎。** 当前远端 EPYC 只生成并持有确定性的 FP32 partial，不执行远端 GPU GEMM；Spark 端执行真实 cuBLAS 和 reduce。结果用于评估本地计算、activation 传输和内存接收路径，不代表完整模型多机 TPS。
+**Scope: this is a TP-shaped communication microbenchmark, not a complete distributed TP engine.** The remote EPYC generates and holds deterministic FP32 partials but does not execute a remote GPU GEMM. The Spark performs real cuBLAS GEMM and reduction. The results evaluate local compute, activation transport, and receive paths, not full-model multi-node TPS.
 
-## 共享 prefix KV cache：确实出现了明显优势
+## Shared-prefix KV cache: a clear advantage
 
-KV cache 与一次性 activation 不同：同一份 K/V 会被多个 query 或多个 decode 步反复读取。项目增加了一个 shared-prefix attention 微基准：
+Unlike a read-once activation, the same K/V data is read repeatedly by multiple queries or decode steps. The project includes a shared-prefix attention microbenchmark:
 
 ```text
-远端只读 K/V → 本地 KV arena → L2 discard（direct）
-                                ↓
-                N 个不同 query 的 QK、softmax、PV
+Remote read-only K/V → local KV arena → L2 discard (direct)
+                                      ↓
+                    QK, softmax, and PV for N distinct queries
 ```
 
-QK 和 PV 使用逐 head 的 cuBLAS FP16/FP32 GEMM；K 按每 head 的 `[head_dim, sequence]` 转置布局存放，V 为 `[sequence, head_dim]`。softmax 是必要的中间操作。这个实现用于测量真实 attention 的数据路径，但不是 FlashAttention 融合 kernel，不能据此推断所有生产 attention 实现的绝对性能。
+QK and PV use per-head cuBLAS FP16/FP32 GEMM. K is stored per head in transposed `[head_dim, sequence]` layout, while V uses `[sequence, head_dim]`. Softmax is the required intermediate operation. This implementation measures a real attention data path, but it is not a fused FlashAttention kernel and does not predict the absolute performance of every production attention implementation.
 
-每个 KV arena 只导出一次。非 resident 路径做三次 RDMA 加载并取中位数；attention 预热后计时 30 次。resident 使用相同设备分配，但完全不做 RDMA。所有模式均通过 CPU 参考采样和完整输出逐位比较。
+Each KV arena is exported once. Non-resident paths perform three RDMA loads and report medians; attention is warmed and then timed 30 times. Resident mode uses the same device allocation without RDMA. Every mode passes CPU reference samples and bitwise full-output comparisons.
 
-### Attention 时间
+### Attention time
 
-下表为毫秒/次 attention，越小越好。每层使用 8 个 KV head、head_dim=64，改变 sequence 以扫描 K/V 总量。
+Values are milliseconds per attention call; lower is better. Each layer uses eight KV heads and head_dim=64. Sequence length varies to sweep the total K/V size.
 
-| K+V | query N | device-direct | 纯设备 resident | mapped host | HOST_NUMA |
+| K+V size | Query N | Device-direct | Device resident | Mapped host | HOST_NUMA |
 |---:|---:|---:|---:|---:|---:|
 | 8 MiB | 1 | **0.1018** | 0.1022 | 0.2697 | 0.2582 |
 | 8 MiB | 16 | **0.1034** | 0.1030 | 0.1535 | 0.1574 |
@@ -249,25 +251,25 @@ QK 和 PV 使用逐 head 的 cuBLAS FP16/FP32 GEMM；K 按每 head 的 `[head_di
 | 32 MiB | 16 | **0.3847** | 0.4099 | 0.4417 | 0.4264 |
 | 64 MiB | 16 | 0.6722 | **0.6487** | 0.6975 | 0.6736 |
 
-最重要的结果：
+The most important results are:
 
-- **8 MiB、单 query decode：**direct 与 resident 基本相同，比 mapped 快约 **2.65 倍**，比 HOST_NUMA 快约 **2.54 倍**。
-- **8 MiB、N=16：**direct 比 mapped 快约 **1.48 倍**。
-- **8 MiB、N=128：**mapped 反而更快，说明大 batch 的算术强度和内部复用会改变结论。
-- **64 MiB：**各路径趋于接近，不能继续宣称 L2 热 KV 优势。
+- **8 MiB, single-query decode:** direct matches resident performance and is approximately **2.65× faster than mapped** and **2.54× faster than HOST_NUMA**.
+- **8 MiB, N=16:** direct is approximately **1.48× faster than mapped**.
+- **8 MiB, N=128:** mapped is faster instead. Larger batches change arithmetic intensity and internal reuse.
+- **64 MiB:** all paths converge; an L2 hot-KV advantage can no longer be claimed.
 
-加载阶段也有实际差异。8 MiB、N=16 时，direct 的 RDMA/discard 中位数约为 0.437+0.008 ms；staging 约为 0.453+0.149 ms。direct 同时消除了 host 上传，但 mapped 不需要 discard。
+The load path also differs. At 8 MiB and N=16, median RDMA/discard time for direct is approximately 0.437+0.008 ms, compared with approximately 0.453+0.149 ms for staging. Direct eliminates the host upload, while mapped does not require discard.
 
-因此 KV 的准确结论是：**热 KV、小 query/decode 是 device-direct 的有效场景；大 batch 或远大于 L2 的冷 KV 不保证有优势。** 这比“KV 一律应该设备化”更有指导意义。
+The precise KV conclusion is therefore: **hot KV with a small query/decode workload is a useful device-direct case; large batches or cold KV much larger than L2 do not guarantee a benefit.**
 
-原始日志为 `results/kv-*mib-n*.log`。
+Raw logs are in `results/kv-*mib-n*.log`.
 
-### KV 测试命令
+### KV test commands
 
-下面的 server 参数直接给出 K+V 字节数。8 MiB、N=1 示例：
+The server argument specifies the exact K+V byte count. This is an 8 MiB, N=1 example:
 
 ```bash
-# 远端
+# Remote host
 sudo ./server --bytes 8388608 --paths 2
 
 # Spark
@@ -275,13 +277,13 @@ sudo ./benchmark kv 192.168.30.32 --rows 4096 --heads 8 --head-dim 64 \
   --vectors 1 --paths 2 --iterations 30
 ```
 
-`--rows` 在 KV 模式中表示 sequence。将 rows 改为 8192/16384/32768 可得到 16/32/64 MiB 的 K/V；改变 `--vectors` 控制共享 query 数。`--mode device-direct` 或 `--mode device` 可单独测试接收路径或 resident 上限。
+In KV mode, `--rows` means sequence length. Use 8192/16384/32768 to produce 16/32/64 MiB of K/V, and change `--vectors` to control the number of shared queries. Use `--mode device-direct` or `--mode device` to test only the receive path or resident ceiling.
 
-与 TP 微基准相同，当前远端是 CPU 上的确定性只读 KV 数据源，不执行第二个 GPU 的 prefill。本测试覆盖远端 KV 接收和本地共享 attention，不代表完整 PD 分离系统，也没有验证 GPU 脏 KV 写回远端。
+As in the TP benchmark, the remote host is a deterministic read-only KV data source on the CPU and does not perform prefill on a second GPU. This test covers remote KV reception and local shared attention. It is not a complete prefill/decode-disaggregated system and does not validate writing dirty GPU KV back to a remote host.
 
-## 构建与本机测试
+## Build and local tests
 
-依赖：CUDA toolkit、libibverbs、GB10 当前内核头文件和匹配的 NVIDIA 驱动源码。默认驱动源码路径为 `/usr/src/nvidia-580.178.04`。
+Dependencies: CUDA toolkit, libibverbs, GB10 kernel headers, and matching NVIDIA driver source. The default driver-source path is `/usr/src/nvidia-580.178.04`.
 
 ```bash
 git clone https://github.com/MollySophia/gb10-gpudirect-rdma.git
@@ -291,87 +293,87 @@ make module
 sudo insmod kernel/gb10_p2p.ko
 ```
 
-如果模块已经加载，不要重复 `insmod`。升级内核或驱动后需要重新审查代码，不能只重新编译。
+Do not run `insmod` if the module is already loaded. A kernel or driver upgrade requires a fresh code review, not just a rebuild.
 
-运行双 PF 本机环回测试：
+Run the dual-PF local loopback test:
 
 ```bash
 cd build
 sudo ./selftest dual-pf
 ```
 
-该测试在同一 CX-7 的两个 function 上分别创建 RC QP，验证：
+This test creates RC QPs on both CX-7 functions and verifies:
 
-- dma-buf MR 注册；
-- RDMA READ；
-- RDMA WRITE；
-- L2 discard 后的 CUDA 读回；
-- CPU 直接读写 dma-buf。
+- dma-buf MR registration;
+- RDMA READ;
+- RDMA WRITE;
+- CUDA readback after L2 discard;
+- direct CPU reads and writes through dma-buf.
 
-运行纯 GEMV：
+Run pure GEMV:
 
 ```bash
 cd build
 sudo ./benchmark gemv --iterations 50
 ```
 
-运行 8 MiB、N=16 的 cuBLAS GEMM；改变 `--rows` 和 `--vectors` 即可扫描：
+Run an 8 MiB, N=16 cuBLAS GEMM. Change `--rows` and `--vectors` to sweep the shape:
 
 ```bash
 sudo ./benchmark gemm --rows 1024 --columns 4096 --vectors 16 --iterations 20
 ```
 
-## 双机测试
+## Two-host tests
 
-远端只需要 `g++` 和 libibverbs，不需要 CUDA。下面的管理网地址、RoCE 设备和 GID 是本次实验的示例，需要按实际环境修改。
+The remote host needs only `g++` and libibverbs, not CUDA. The management address, RoCE devices, and GIDs below are examples and must be adapted to the actual environment.
 
-远端编译：
+Build the remote server:
 
 ```bash
 g++ -std=c++17 -O2 src/server.cpp src/rdma.cpp -libverbs -o server
 ```
 
-远端启动。注册 MR 需要足够的 `memlock` 权限；若普通用户受限，可使用 sudo 或调整系统限制：
+Start the remote server. MR registration requires sufficient `memlock` permission; use sudo or adjust system limits if necessary:
 
 ```bash
 sudo ./server --device rocep65s0f0 --paths 2 --gid 3 --gid2 5
 ```
 
-Spark 客户端通过管理网 `192.168.30.32` 交换 QP 信息，payload 不经过 TCP：
+The Spark client exchanges QP information over the management network at `192.168.30.32`; payload data never uses TCP:
 
 ```bash
 cd build
 sudo ./benchmark pipeline 192.168.30.32 --paths 2 --iterations 30
 ```
 
-只测一种模式：
+Run one mode only:
 
 ```bash
 sudo ./benchmark pipeline 192.168.30.32 --mode device-direct --paths 2
 ```
 
-单 PF 对照：
+Single-PF control:
 
 ```bash
-# 服务端
+# Server
 sudo ./server --device rocep65s0f0 --paths 1 --gid 3
 
 # Spark
 sudo ./benchmark pipeline 192.168.30.32 --paths 1 --mode device-direct
 ```
 
-可用模式：
+Available modes:
 
-- `device-staging`：RDMA 到 host staging，再复制到 `cudaMalloc`；
-- `managed-staging`：RDMA 到 host staging，再复制到 managed buffer；
-- `mapped`：RDMA 直接写入 mapped host buffer；
-- `host-numa`：RDMA 直接写入 HOST_NUMA buffer；
-- `device-direct`：RDMA 直接写入 `cudaMalloc` 的 dma-buf，L2 discard 后执行 GEMV。
+- `device-staging`: RDMA into host staging, then copy to `cudaMalloc`;
+- `managed-staging`: RDMA into host staging, then copy to managed memory;
+- `mapped`: RDMA directly into mapped-host memory;
+- `host-numa`: RDMA directly into HOST_NUMA memory;
+- `device-direct`: RDMA directly into a device allocation's dma-buf, followed by L2 discard and GEMV.
 
-TP-shaped 测试需要让 server 生成 FP32 partial。下面示例使用 N=128；双方可改为 1、16 或 512：
+The TP-shaped test requires the server to generate FP32 partials. This example uses N=128; both sides can instead use 1, 16, or 512:
 
 ```bash
-# 远端
+# Remote host
 sudo ./server --tp --rows 4096 --vectors 128 --paths 2
 
 # Spark
@@ -379,52 +381,52 @@ sudo ./benchmark tp 192.168.30.32 --rows 4096 --columns 4096 \
   --vectors 128 --paths 2 --iterations 50
 ```
 
-`--mode device-direct` 可单独运行一种接收路径。为避免小 CUDA 分配被子分配器复用，device-direct 使用 Driver API `cuMemAlloc`，TP 多模式扫描会首先运行它。
+Use `--mode device-direct` to run one receive path. To prevent small CUDA allocations from being reused by the suballocator, device-direct uses the Driver API `cuMemAlloc`, and the TP multi-mode sweep runs it first.
 
-## “有 L2 discard，还能算绕过 CPU 吗？”
+## Does L2 discard still bypass the CPU?
 
-**可以绕过 CPU 数据面，但不能宣称完全不需要 CPU 或软件同步。**
+**It bypasses the CPU data path, but it does not eliminate CPU or software synchronization.**
 
-当前 device-direct 路径中：
+In the current device-direct path:
 
-- payload 由远端内存经 NIC 直接写入设备分配的物理内存；
-- CPU 不读取或复制 payload；
-- 不需要 host staging，也不执行 `cudaMemcpy`；
-- L2 discard 是 **GPU 指令**，不是 CPU bounce buffer；
-- CPU 仍负责创建 QP、提交 WQE、轮询 CQ 和触发后续工作；
-- 当前原型使用主机同步和独立 discard kernel，仍有控制面开销。
+- the payload moves from remote memory through the NIC directly into device-allocated physical memory;
+- the CPU does not read or copy the payload;
+- no host staging or `cudaMemcpy` is required;
+- L2 discard is a **GPU instruction**, not a CPU bounce buffer;
+- the CPU still creates QPs, submits WQEs, polls CQs, and triggers subsequent work;
+- the prototype uses host synchronization and a separate discard kernel, which add control-plane overhead.
 
-所以准确说法是：**零 CPU payload copy / 零 host staging，而不是零 CPU 参与。**
+The accurate description is **zero CPU payload copies / zero host staging**, not zero CPU involvement.
 
-discard 的实测发布阶段中位数约 0.016 ms，远小于本例的 RDMA 时间。不过它不是免费的，也不是任意数据流都安全。要进一步减少开销，可以把 discard 融合进消费者的 stream/graph 调度，但必须保持 CQ→discard→GEMV 的顺序。
+The measured publication stage for discard has a median of approximately 0.016 ms in the weight-pipeline example, much smaller than its RDMA time. Discard is nevertheless neither free nor safe for every data flow. It can be integrated more closely with consumer stream/graph scheduling, but the CQ→discard→consumer order must remain intact.
 
-## 局限性
+## Limitations
 
-1. **版本绑定。** RM 内部接口、kallsyms 解析、锁顺序和内存句柄捕获均绑定当前驱动。驱动或内核升级后必须重新验证。
-2. **需要 root 和可加载模块。** 生产环境还要自行处理模块签名、安全策略和故障恢复。
-3. **不是透明 CUDA allocator。** 当前捕获和导出逻辑针对一个已知分配，不是完整通用内存管理器。小分配可能被 CUDA 子分配器复用，因此 TP 原型使用独立 `cuMemAlloc`，并把 direct 放在多模式扫描的最前面。
-4. **映射规模有限。** 当前每个 dma-buf 最多缓存两个 PCI attachment，模块同时只管理一个导出的分配。
-5. **缓存一致性由调用者负责。** CPU mmap、NIC DMA 和 GPU L2 之间不是无条件透明一致。尤其不能把 discard 当作脏数据写回。
-6. **同步尚未深度融合。** 权重流水线是顺序执行的 RDMA→发布→GEMV；TP 允许本地 GEMM 与 RDMA 重叠。两者都没有实现双缓冲、多 buffer 在途或 CUDA graph 优化。
-7. **网络控制面很简单。** TCP 交换使用 IPv4、本机字节序、无认证，仅适用于可信实验网络。RoCE 设备名、GID、IP 和 MTU 需要手工匹配。
-8. **性能结论有边界。** 当前覆盖 FP16 GEMV、cuBLAS GEMM、TP-shaped activation 和非融合 shared-prefix attention；只测试了部分形状和这台机器，不能直接推广到完整模型、FlashAttention 或长稳运行。
-9. **不改变官方支持状态。** 本项目不能使公开 `nvidia-peermem`、标准设备 dma-buf 或 GDS 路径变成受支持能力。
+1. **Version-pinned internals.** RM interfaces, kallsyms resolution, lock order, and memory-handle capture are tied to the current driver. Driver or kernel upgrades require renewed validation.
+2. **Root and loadable modules are required.** Production use also needs module signing, security-policy integration, and failure recovery.
+3. **This is not a transparent CUDA allocator.** Capture and export target one known allocation, not a general memory manager. Small allocations may be reused by the CUDA suballocator, so the TP prototype uses an independent `cuMemAlloc` and runs direct first in multi-mode sweeps.
+4. **Mapping scale is limited.** Each dma-buf currently caches at most two PCI attachments, and the module manages only one exported allocation at a time.
+5. **The caller owns coherence.** CPU mmap, NIC DMA, and GPU L2 are not transparently coherent in all cases. In particular, discard must never be treated as dirty-data writeback.
+6. **Synchronization is not deeply integrated.** The weight pipeline is sequential RDMA→publish→GEMV; TP allows local GEMM/RDMA overlap. Neither implements double buffering, multiple in-flight buffers, or CUDA graph optimization.
+7. **The network control plane is intentionally simple.** TCP exchange uses IPv4, native byte order, and no authentication, and is intended for a trusted test network. RoCE device names, GIDs, IP addresses, and MTUs must match manually.
+8. **Performance scope is limited.** Tests cover FP16 GEMV, cuBLAS GEMM, TP-shaped activation, and non-fused shared-prefix attention, using selected shapes on one machine. They do not generalize to complete models, FlashAttention, or long-running stability.
+9. **Official support is unchanged.** This project does not make public `nvidia-peermem`, standard device dma-buf export, or GDS supported paths.
 
-## 文件导览
+## File guide
 
 ```text
-kernel/gb10_p2p.c       RM memdesc、CPU mmap、双 PF DMA 映射
-kernel/gb10_uapi.h      用户态与模块的 ioctl ABI
-src/capture.c           分配时的 RM 句柄捕获
-src/export.c            cudaMalloc 到 dma-buf 的导出
+kernel/gb10_p2p.c       RM memdesc, CPU mmap, and dual-PF DMA mappings
+kernel/gb10_uapi.h      Userspace/kernel ioctl ABI
+src/capture.c           RM handle capture during allocation
+src/export.c            Device-allocation-to-dma-buf export
 src/discard_l2.cu       GPU L2 discard kernel
-src/rdma.cpp            RC QP、TCP 控制面、双路径 RDMA READ
-src/server.cpp          远端只读矩阵、TP partial 与 KV 数据源
-src/benchmark.cu        GEMV、cuBLAS GEMM、RDMA 流水线、TP reduce 与共享 KV attention
-src/user_probe.c        本机 CPU/RDMA 自测
-results/                本次实测原始输出
+src/rdma.cpp            RC QPs, TCP control plane, and dual-path RDMA READ
+src/server.cpp          Remote read-only matrix, TP partial, and KV data source
+src/benchmark.cu        GEMV, cuBLAS GEMM, RDMA pipeline, TP reduce, and shared-KV attention
+src/user_probe.c        Local CPU/RDMA self-test
+results/                Raw measurements from this machine
 ```
 
-## 许可证
+## License
 
-本项目采用 **MIT OR GPL-2.0-only** 双许可证。你可以根据自己的使用方式选择 MIT 或 GPL-2.0-only；完整文本见 `LICENSES/MIT.txt` 和 `LICENSES/GPL-2.0-only.txt`。源码文件使用对应的 SPDX 标识。
+This project is dual-licensed under **MIT OR GPL-2.0-only**. You may choose either license for your use case. The complete texts are in `LICENSES/MIT.txt` and `LICENSES/GPL-2.0-only.txt`. Source files carry the corresponding SPDX identifier.
