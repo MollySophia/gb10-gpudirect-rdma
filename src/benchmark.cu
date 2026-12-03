@@ -92,8 +92,8 @@ struct Allocation {
     void *cpu = nullptr;
     size_t bytes = 0;
     int dma_fd = -1;
-    CUdeviceptr host_numa_address = 0;
-    CUmemGenericAllocationHandle host_numa_handle = 0;
+    CUdeviceptr vmm_address = 0;
+    CUmemGenericAllocationHandle vmm_handle = 0;
     void *staging = nullptr;
 
     Allocation(const std::string &mode, size_t size, bool pipeline) : name(mode), bytes(size)
@@ -102,12 +102,30 @@ struct Allocation {
         bool device = direct || mode == "device" || mode == "device-staging";
         if (device) {
             if (direct) {
-                CUdeviceptr driver_pointer = 0;
+                CUdevice device_id;
+                CUmemAllocationProp properties{};
+                size_t granularity = 0;
+                check(cuCtxGetDevice(&device_id), "cuCtxGetDevice");
+                properties.type = CU_MEM_ALLOCATION_TYPE_PINNED;
+                properties.location.type = CU_MEM_LOCATION_TYPE_DEVICE;
+                properties.location.id = device_id;
+                check(cuMemGetAllocationGranularity(&granularity, &properties,
+                                                    CU_MEM_ALLOC_GRANULARITY_MINIMUM),
+                      "device VMM granularity");
+                bytes = (bytes + granularity - 1) / granularity * granularity;
                 gpudirect_capture_alloc(1);
-                check(cuMemAlloc(&driver_pointer, bytes), "cuMemAlloc direct buffer");
+                check(cuMemCreate(&vmm_handle, bytes, &properties, 0),
+                      "cuMemCreate direct device buffer");
                 gpudirect_capture_alloc(0);
-                gpu = reinterpret_cast<void *>(driver_pointer);
-                dma_fd = gb10_map_device(driver_pointer, bytes);
+                check(cuMemAddressReserve(&vmm_address, bytes, 0, 0, 0),
+                      "reserve direct VMM VA");
+                check(cuMemMap(vmm_address, bytes, 0, vmm_handle, 0), "map direct VMM");
+                CUmemAccessDesc access{};
+                access.location = properties.location;
+                access.flags = CU_MEM_ACCESS_FLAGS_PROT_READWRITE;
+                check(cuMemSetAccess(vmm_address, bytes, &access, 1), "direct VMM access");
+                gpu = reinterpret_cast<void *>(vmm_address);
+                dma_fd = gb10_map_device(vmm_address, bytes);
                 if (dma_fd < 0)
                     throw std::runtime_error("device dma-buf export failed");
             } else {
@@ -139,16 +157,16 @@ struct Allocation {
                   "host NUMA granularity");
             if (bytes % granularity)
                 throw std::runtime_error("allocation size is not host NUMA granularity aligned");
-            check(cuMemCreate(&host_numa_handle, bytes, &properties, 0), "cuMemCreate HOST_NUMA");
-            check(cuMemAddressReserve(&host_numa_address, bytes, 0, 0, 0), "reserve HOST_NUMA VA");
-            check(cuMemMap(host_numa_address, bytes, 0, host_numa_handle, 0), "map HOST_NUMA");
+            check(cuMemCreate(&vmm_handle, bytes, &properties, 0), "cuMemCreate HOST_NUMA");
+            check(cuMemAddressReserve(&vmm_address, bytes, 0, 0, 0), "reserve HOST_NUMA VA");
+            check(cuMemMap(vmm_address, bytes, 0, vmm_handle, 0), "map HOST_NUMA");
             CUmemAccessDesc access[2]{};
             access[0].location = properties.location;
             access[1].location.type = CU_MEM_LOCATION_TYPE_DEVICE;
             access[1].location.id = device_id;
             access[0].flags = access[1].flags = CU_MEM_ACCESS_FLAGS_PROT_READWRITE;
-            check(cuMemSetAccess(host_numa_address, bytes, access, 2), "HOST_NUMA access");
-            gpu = cpu = reinterpret_cast<void *>(host_numa_address);
+            check(cuMemSetAccess(vmm_address, bytes, access, 2), "HOST_NUMA access");
+            gpu = cpu = reinterpret_cast<void *>(vmm_address);
         } else {
             throw std::runtime_error("unknown allocation mode: " + mode);
         }
@@ -160,15 +178,15 @@ struct Allocation {
             cudaFreeHost(staging);
         if (dma_fd >= 0) {
             close(dma_fd);
-            if (gpu) {
+            if (gpu && !vmm_address) {
                 cuMemFree(reinterpret_cast<CUdeviceptr>(gpu));
                 gpu = nullptr;
             }
         }
-        if (host_numa_address) {
-            cuMemUnmap(host_numa_address, bytes);
-            cuMemRelease(host_numa_handle);
-            cuMemAddressFree(host_numa_address, bytes);
+        if (vmm_address) {
+            cuMemUnmap(vmm_address, bytes);
+            cuMemRelease(vmm_handle);
+            cuMemAddressFree(vmm_address, bytes);
         } else if (name == "mapped") {
             if (cpu)
                 cudaFreeHost(cpu);
@@ -615,7 +633,7 @@ int run_expert(const std::string &host, int control_port, int paths, int rows,
     gb10::Connection connection;
     std::vector<std::string> devices{"rocep1s0f0", "roceP2p1s0f0"};
     std::vector<int> gids(paths, 5);
-    std::vector<std::string> modes{"device-direct", "device-staging", "mapped", "host-numa"};
+    std::vector<std::string> modes{"device-staging", "mapped", "host-numa", "device-direct"};
     std::vector<float> reference;
     size_t bytes = static_cast<size_t>(rows) * columns * sizeof(half);
 
@@ -771,7 +789,7 @@ int run_tp(const std::string &host, int control_port, int paths, int rows,
     gb10::Connection connection;
     std::vector<std::string> devices{"rocep1s0f0", "roceP2p1s0f0"};
     std::vector<int> gids(paths, 5);
-    std::vector<std::string> modes{"device-direct", "device-staging", "mapped", "host-numa"};
+    std::vector<std::string> modes{"device-staging", "mapped", "host-numa", "device-direct"};
     std::vector<float> reference;
     size_t activation_bytes = static_cast<size_t>(rows) * vectors * sizeof(float);
 

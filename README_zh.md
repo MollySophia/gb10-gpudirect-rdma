@@ -457,7 +457,7 @@ sudo ./benchmark tp 192.168.30.32 --rows 4096 --columns 4096 \
   --vectors 128 --paths 2 --iterations 50
 ```
 
-`--mode device-direct` 可单独运行一种接收路径。为避免小 CUDA 分配被子分配器复用，device-direct 使用 Driver API `cuMemAlloc`，TP 多模式扫描会首先运行它。
+`--mode device-direct` 可单独运行一种接收路径。device-direct 的 benchmark buffer 使用独立的 `cuMemCreate(DEVICE)` VMM 分配，避免小 buffer 被 CUDA 子分配器复用。TP 和 expert 扫描会刻意最后运行 direct 来覆盖该问题。回归日志见 `results/tp-n1-vmm.log` 和 `results/expert-n64-r8-vmm.log`。
 
 ## 本地 CPU 退出传输循环的 push 实验
 
@@ -504,7 +504,7 @@ sudo ./cpu_free 192.168.30.32 --transfers 20 --bytes 2097152
 
 1. **版本绑定。** RM 内部接口、kallsyms 解析、锁顺序和内存句柄捕获均绑定当前驱动。驱动或内核升级后必须重新验证。
 2. **需要 root 和可加载模块。** 生产环境还要自行处理模块签名、安全策略和故障恢复。
-3. **不是透明 CUDA allocator。** 当前捕获和导出逻辑针对一个已知分配，不是完整通用内存管理器。小分配可能被 CUDA 子分配器复用，因此 TP 原型使用独立 `cuMemAlloc`，并把 direct 放在多模式扫描的最前面。
+3. **不是透明 CUDA allocator。** 当前捕获和导出逻辑针对一个已知分配，不是完整通用内存管理器。benchmark 使用独立 VMM 分配避免小 buffer 复用，但仍不能跟踪 CUDA 子分配器中的任意分配。
 4. **映射规模有限。** 当前每个 dma-buf 最多缓存两个 PCI attachment，模块同时只管理一个导出的分配。
 5. **缓存一致性由调用者负责。** CPU mmap、NIC DMA 和 GPU L2 之间不是无条件透明一致。尤其不能把 discard 当作脏数据写回。
 6. **同步尚未深度融合。** 权重流水线是顺序执行的 RDMA→发布→GEMV；TP 允许本地 GEMM 与 RDMA 重叠。两者都没有实现双缓冲、多 buffer 在途或 CUDA graph 优化。

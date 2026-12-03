@@ -457,7 +457,7 @@ sudo ./benchmark tp 192.168.30.32 --rows 4096 --columns 4096 \
   --vectors 128 --paths 2 --iterations 50
 ```
 
-Use `--mode device-direct` to run one receive path. To prevent small CUDA allocations from being reused by the suballocator, device-direct uses the Driver API `cuMemAlloc`, and the TP multi-mode sweep runs it first.
+Use `--mode device-direct` to run one receive path. Device-direct benchmark buffers use independent `cuMemCreate(DEVICE)` VMM allocations, preventing small-buffer reuse by the CUDA suballocator. The TP and expert sweeps deliberately run direct last to exercise this case. Regression logs are in `results/tp-n1-vmm.log` and `results/expert-n64-r8-vmm.log`.
 
 ## Local-CPU-free push experiment
 
@@ -505,7 +505,7 @@ This demonstrates a local-CPU-free steady-state receive path. It does not claim 
 
 1. **Version-pinned internals.** RM interfaces, kallsyms resolution, lock order, and memory-handle capture are tied to the current driver. Driver or kernel upgrades require renewed validation.
 2. **Root and loadable modules are required.** Production use also needs module signing, security-policy integration, and failure recovery.
-3. **This is not a transparent CUDA allocator.** Capture and export target one known allocation, not a general memory manager. Small allocations may be reused by the CUDA suballocator, so the TP prototype uses an independent `cuMemAlloc` and runs direct first in multi-mode sweeps.
+3. **This is not a transparent CUDA allocator.** Capture and export target one known allocation, not a general memory manager. The benchmark uses independent VMM allocations to avoid small-buffer reuse, but it still does not track arbitrary allocations made by a CUDA suballocator.
 4. **Mapping scale is limited.** Each dma-buf currently caches at most two PCI attachments, and the module manages only one exported allocation at a time.
 5. **The caller owns coherence.** CPU mmap, NIC DMA, and GPU L2 are not transparently coherent in all cases. In particular, discard must never be treated as dirty-data writeback.
 6. **Synchronization is not deeply integrated.** The weight pipeline is sequential RDMA→publish→GEMV; TP allows local GEMM/RDMA overlap. Neither implements double buffering, multiple in-flight buffers, or CUDA graph optimization.
