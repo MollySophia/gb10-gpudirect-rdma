@@ -129,8 +129,6 @@ benchmark 使用 FP16 权重和输入、FP32 累加与输出。实现位于 `src
 
 自定义映射没有改变 CUDA VA 或 GEMV 代码。device-direct 与普通设备分配几乎相同，符合额外映射不改变 GPU 访问路径的预期。
 
-最初使用 32 MiB 矩阵时，设备分配曾得到 318.5 GB/s。这个数字不能当作 DRAM 带宽：32 MiB 只比 24 MiB L2 稍大，重复读取同一矩阵会产生明显的 L2 命中。128 MiB 复测降至约 249.6 GB/s，512 MiB 结果约为 249 GB/s。原始输出保留在 `results/gemv.log`、`results/gemv-128mib.log` 和 `results/gemv-512mib.log`，主表只采用 512 MiB 结果。
-
 ### 真实 GEMM：cuBLAS Tensor Core
 
 GEMM 使用 CUDA toolkit 自带的 `cublasGemmEx`，FP16 输入、FP32 累加和输出，并启用 `CUBLAS_TENSOR_OP_MATH`。Nsight Systems 确认实际 kernel 为：

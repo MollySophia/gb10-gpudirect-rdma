@@ -129,8 +129,6 @@ The matrix is 512 MiB. Timing covers 50 GEMV calls and excludes initialization. 
 
 The custom mapping changes neither the CUDA VA nor the GEMV code. Device-direct and ordinary device allocations perform almost identically, as expected when an additional mapping does not change the GPU access path.
 
-An initial 32 MiB test reached 318.5 GB/s for device memory. That number must not be interpreted as DRAM bandwidth: 32 MiB is only slightly larger than the 24 MiB L2, so repeated reads produced substantial L2 hits. A 128 MiB rerun produced approximately 249.6 GB/s, and the 512 MiB result is approximately 249 GB/s. Raw output is retained in `results/gemv.log`, `results/gemv-128mib.log`, and `results/gemv-512mib.log`; the main table uses the 512 MiB result.
-
 ### Real GEMM: cuBLAS Tensor Cores
 
 The GEMM benchmark uses `cublasGemmEx` with FP16 inputs, FP32 accumulation/output, and `CUBLAS_TENSOR_OP_MATH`. Nsight Systems confirmed this kernel:
