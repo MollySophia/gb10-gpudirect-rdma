@@ -15,6 +15,46 @@ The investigation asked whether an ordinary device allocation could retain GPU c
 5. Managed and explicitly snooped device-direct GEMV results are nearly identical around 163–165 GB/s. This supports the mapping-level finding, but bandwidth alone is not treated as proof.
 6. Coherent operation is not performance-neutral. It substantially reduced the tested streaming GEMV bandwidth, while the selected hot-weight Tensor Core GEMM was unaffected within run-to-run variation.
 
+## GB10 hardware and coherence analysis
+
+### Shared DRAM does not imply a shared coherence path
+
+The CPU and GPU in the GB10 Superchip share physical DRAM and have a coherent CPU/GPU link. The CX-7 reaches the same physical pages through its PCIe DMA/IOMMU path. Physical reachability alone therefore proves neither that a CUDA VA is CPU-accessible nor that PCIe DMA participates in GPU-L2 coherence.
+
+The experiments separate three layers:
+
+```text
+Platform capability: bPlatformFullyCoherent
+             │
+Allocation policy: GPU_CACHE_SNOOPABLE_ON / OFF / DEFER_TO_MAP
+             │
+Final GPU mapping: SYS_COH / SYS_NONCOH
+```
+
+`bPlatformFullyCoherent=1` means that RM recognizes a full-coherency mechanism on this platform. It does not force every allocation to use it and does not establish official support for every PCIe device or access pattern. The allocation policy and final mapping still matter.
+
+On a non-fully-coherent platform, `SYS_COH` primarily describes the GPU snooping the CPU cache. On a fully coherent platform, RM repurposes the COH/NONCOH choice to control whether the CPU or another I/O device snoops the GPU cache. This is why ordinary I/O coherency and `non_io_coherent=0` are insufficient to describe the GPU-L2 behavior.
+
+The default device-direct path combines GPU caching with a non-snooped mapping. It can deliver high bandwidth, but a completed RDMA write can leave stale GPU-L2 lines, and dirty GPU lines are not automatically visible to external readers. The managed mapping measured here instead combines coherent SYS aperture encoding with GPU caching. Enabling `GPU_CACHE_SNOOPABLE_ON` makes the tested ordinary allocation enter the same coherent mapping class, although it does not reproduce UVM's allocator, fault, residency, or migration management.
+
+### Relationship to Thor
+
+NVIDIA's [CUDA for Tegra application note](https://docs.nvidia.com/cuda/cuda-for-tegra-appnote/index.html) describes Sysmem Full Coherency as two-way coherency: the CPU can read current data in the GPU cache in addition to the GPU reading current data in the CPU cache. It also explicitly warns about hardware limitations and coherence overhead.
+
+Thor and this Spark should not be treated as identical implementations merely because both expose full-coherency functionality. The matching UVM source distinguishes GB10B from GB20B/GB20C. GB10B has "sticky" coherent L2 lines that resist normal eviction until invalidate/snoop, limiting L2 availability and allowing cross-context interference; the source says this is fixed in GB20B/GB20C. See `kernel-open/nvidia-uvm/uvm_gpu.h` and `kernel-open/nvidia-uvm/uvm_blackwell.c` in the matching driver source.
+
+On GB10B, UVM sets `sticky_l2_coherent_cache_lines`, causing `gpu_should_cache_sysmem()` to reject coherent system-memory caching. This agrees with the Tegra document's statement that its concurrent managed path can still select GPU-uncached, I/O-coherent mappings. Our Spark managed block was instead observed as cached and coherent, so the Spark result must not be generalized into a claim about Thor managed memory.
+
+The document's performance statement concerns Host Registered and Pageable Host memory outperforming Pinned or Unified memory in suitable workloads. It is not a claim that `SYS_COH` outperforms noncoherent device memory. Cached registered/pageable memory can benefit from L2 reuse and avoid UVM overhead even if the coherent path has a lower peak than `SYS_NONCOH`. Registered memory also has a NUMA-placement condition for GPU caching.
+
+### Interpreting the performance cost
+
+The RM mapping source itself describes `SYS_COH` as the less-performant mode and `SYS_NONCOH` plus explicit cache management as the more-performant mode. Our measurements agree with that distinction.
+
+No concurrent CPU/NIC traffic was present during the GEMV timing loop, so the reduction cannot simply be assigned to network-generated snoop traffic. Possible contributors include coherent-request handling, cache-state maintenance, and differences in the memory access path. The experiments do not isolate the microarchitectural cause.
+
+These observations establish the behavior of the tested mappings on this machine. They do not prove that any capability is physically absent from the GB10 die, that every SoC engine uses the CX-7 path, or that NVIDIA supports GPUDirect RDMA on this configuration.
+
 ## RM state and the meaning of `NV_MEMORY_UNCACHED`
 
 Read-only introspection of the default `cudaMalloc` memdesc reported:
