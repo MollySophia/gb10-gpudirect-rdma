@@ -1,0 +1,7 @@
+RDMA client ready: paths=2 bytes=8388608
+RM allocation class=0x3e object=0x5c00008c
+expert_mode,paths,rows,columns,N,reuse,weight_bytes,rdma_ms,publish_ms,compute_ms,per_gemm_ms,gemm_TFLOP_s,total_ms,total_GB_s
+expert,device-direct,paths,2,rows,1024,columns,4096,N,64,reuse,8,weight_bytes,8388608,rdma_ms,0.654815,publish_ms,0.007872,compute_ms,0.165088,per_gemm_ms,0.020636,gemm_TFLOP_s,26.016,total_ms,0.832202,total_GB_s,10.080
+expert,device-staging,paths,2,rows,1024,columns,4096,N,64,reuse,8,weight_bytes,8388608,rdma_ms,0.654607,publish_ms,0.145868,compute_ms,0.146880,per_gemm_ms,0.018360,gemm_TFLOP_s,29.241,total_ms,0.952039,total_GB_s,8.811
+expert,mapped,paths,2,rows,1024,columns,4096,N,64,reuse,8,weight_bytes,8388608,rdma_ms,0.655103,publish_ms,0.000016,compute_ms,0.609056,per_gemm_ms,0.076132,gemm_TFLOP_s,7.052,total_ms,1.268671,total_GB_s,6.612
+expert,host-numa,paths,2,rows,1024,columns,4096,N,64,reuse,8,weight_bytes,8388608,rdma_ms,0.655807,publish_ms,0.000016,compute_ms,0.568960,per_gemm_ms,0.071120,gemm_TFLOP_s,7.549,total_ms,1.229760,total_GB_s,6.821

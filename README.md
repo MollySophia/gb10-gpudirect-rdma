@@ -125,19 +125,6 @@ This discards stale L2 lines before the consumer reads the newly written memory.
 - it is suitable for a NIC writing read-only weights or inputs that the GPU then consumes;
 - GPU→NIC visibility requires separate validation and cannot reuse this sequence blindly.
 
-## A standalone, high-performance GEMV
-
-The benchmark in `src/benchmark.cu` uses FP16 weights and inputs, with FP32 accumulation and output:
-
-- one warp computes each row;
-- each thread loads eight FP16 weights per `uint4` access;
-- 32 lanes perform contiguous vector loads;
-- FP32 FMA and warp-shuffle reduction are used;
-- the default GEMV matrix is 16384×16384, or 512 MiB of weights, much larger than the GB10's 24 MiB L2;
-- every allocation method runs the same kernel and is checked against a CPU reference.
-
-This is not a general BLAS library. It is a small, memory-sensitive RDMA consumer.
-
 ## Measurements
 
 Environment: DGX Spark, GB10 SM 12.1, Linux `7.0.0-1025-nvidia`, NVIDIA driver `580.178.04`, and CX-7. These results describe only this machine and configuration.
@@ -183,6 +170,58 @@ At 8 MiB and N=128, device-direct reaches **50.65 TFLOP/s**, compared with **51.
 The trend differs for larger weights: at 32/64 MiB and N=128, HOST_NUMA and mapped host are faster. Memory placement must be evaluated against working-set size and kernel shape; hot-cache results cannot be generalized to every GEMM.
 
 See `results/cublas-sweep.log` for the complete sweep and `results/cublas-kernels.txt` for profiler output.
+
+### Expert-cache-shaped pipeline: RDMA fill followed by hot reuse
+
+This experiment models a hot slot in an expert cache. A remote read-only expert store fills an 8 MiB cache slot using dual-PF RDMA. The GPU then performs N=64 cuBLAS GEMM calls on that slot, and the reuse count controls how many times the same hot slot is consumed before the next refill.
+
+```text
+Remote expert store
+        │
+        ▼
+RDMA fills one 8 MiB cache slot
+        │
+        ▼
+Required host upload or device L2 discard
+        │
+        ▼
+The same hot slot is reused by 1 / 8 / 32 GEMM batches
+```
+
+Unlike a one-shot activation transfer, this workload separates the cache-fill cost from the value of retaining a device-memory access path. As reuse increases, repeated GPU accesses become more important than the initial RDMA transfer.
+
+Each configuration performs three warmups and 30 timed rounds. Every allocation path is checked against CPU samples, and complete outputs are compared bitwise across all modes.
+
+The following values show total elapsed time for one cache fill plus all associated GEMM batches. Lower is better.
+
+| Reuse count | Device-direct | Host staging | Mapped host | HOST_NUMA |
+|---:|---:|---:|---:|---:|
+| 1 | **0.625 ms** | 0.746 ms | 0.651 ms | 0.645 ms |
+| 8 | **0.832 ms** | 0.952 ms | 1.269 ms | 1.230 ms |
+| 32 | **1.244 ms** | 1.359 ms | 3.063 ms | 2.933 ms |
+
+Device-direct provides approximately:
+
+- **1.03×** the HOST_NUMA throughput at reuse=1;
+- **1.48×** at reuse=8;
+- **2.36×** at reuse=32.
+
+At reuse=32, the per-GEMM times are **0.0181 ms** for device-direct, **0.0752 ms** for mapped host, and **0.0712 ms** for HOST_NUMA. The cache-fill cost is amortized, while the device-memory path preserves hot-weight reuse.
+
+Host staging also computes from device memory, so its GEMM performance approaches device-direct at high reuse. Its remaining disadvantage is the additional host-to-device upload. Mapped and HOST_NUMA avoid that upload, but their repeated GPU reads are slower in this hot-cache workload.
+
+This is an **expert-cache-shaped microbenchmark**, not a full-model serving benchmark. The remote host supplies deterministic read-only expert data and does not execute a remote expert GPU kernel. Raw results are in `results/expert-n64-r1.log`, `results/expert-n64-r8.log`, and `results/expert-n64-r32.log`.
+
+Reproduce the reuse=32 case with:
+
+```bash
+# Remote host: an 8 MiB expert allocation
+sudo ./server --rows 1024 --columns 4096 --paths 2
+
+# Spark: N=64 and 32 reuses per cache fill
+sudo ./benchmark expert 192.168.30.32 --rows 1024 --columns 4096 \
+  --vectors 64 --reuse 32 --iterations 30
+```
 
 ### One RDMA → GEMV pipeline
 
@@ -459,7 +498,7 @@ This demonstrates a local-CPU-free steady-state receive path. It does not claim 
 5. **The caller owns coherence.** CPU mmap, NIC DMA, and GPU L2 are not transparently coherent in all cases. In particular, discard must never be treated as dirty-data writeback.
 6. **Synchronization is not deeply integrated.** The weight pipeline is sequential RDMA→publish→GEMV; TP allows local GEMM/RDMA overlap. Neither implements double buffering, multiple in-flight buffers, or CUDA graph optimization.
 7. **The network control plane is intentionally simple.** TCP exchange uses IPv4, native byte order, and no authentication, and is intended for a trusted test network. RoCE device names, GIDs, IP addresses, and MTUs must match manually.
-8. **Performance scope is limited.** Tests cover FP16 GEMV, cuBLAS GEMM, TP-shaped activation, and non-fused shared-prefix attention, using selected shapes on one machine. They do not generalize to complete models, FlashAttention, or long-running stability.
+8. **Performance scope is limited.** Tests cover FP16 GEMV, cuBLAS GEMM, expert-cache-shaped reuse, TP-shaped activation, and non-fused shared-prefix attention, using selected shapes on one machine. They do not generalize to complete models, FlashAttention, or long-running stability.
 9. **Official support is unchanged.** This project does not make public `nvidia-peermem`, standard device dma-buf export, or GDS supported paths.
 
 ## File guide
@@ -471,8 +510,8 @@ src/capture.c           RM handle capture during allocation
 src/export.c            Device-allocation-to-dma-buf export
 src/discard_l2.cu       GPU L2 discard kernel
 src/rdma.cpp            RC QPs, TCP control plane, and dual-path RDMA READ
-src/server.cpp          Remote read-only matrix, TP partial, and KV data source
-src/benchmark.cu        GEMV, cuBLAS GEMM, RDMA pipeline, TP reduce, and shared-KV attention
+src/server.cpp          Remote read-only matrix, expert, TP partial, and KV data source
+src/benchmark.cu        GEMV, cuBLAS GEMM, expert reuse, RDMA pipeline, TP reduce, and shared-KV attention
 src/push_rdma.cpp       Push-mode RC WRITE and host-pinned signaling
 src/push_server.cpp     Remote push sender
 src/cpu_free.cu         Persistent GPU consumer with discard and verification

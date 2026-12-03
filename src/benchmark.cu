@@ -503,6 +503,138 @@ int run_pipeline(const std::string &host, int control_port, int paths, int rows,
     return 0;
 }
 
+void verify_expert_output(const float *device_output, const std::vector<half> &host_input,
+                          int rows, int columns, int vectors,
+                          std::vector<float> &reference)
+{
+    std::vector<float> observed(static_cast<size_t>(rows) * vectors);
+    check(cudaMemcpy(observed.data(), device_output, observed.size() * sizeof(float),
+                     cudaMemcpyDeviceToHost), "read expert output");
+    for (const auto &sample : {std::pair<int, int>{0, 0}, {rows - 1, vectors - 1},
+                               {rows / 2, vectors / 2}, {rows / 3, vectors / 3}}) {
+        float expected = 0;
+        for (int k = 0; k < columns; k++) {
+            size_t index = static_cast<size_t>(sample.first) * columns + k;
+            half weight;
+            uint16_t bits = weight_patterns[(index * 5 + (index >> 8)) & 7];
+            memcpy(&weight, &bits, sizeof(weight));
+            expected += __half2float(weight) *
+                        __half2float(host_input[static_cast<size_t>(k) * vectors + sample.second]);
+        }
+        float actual = observed[static_cast<size_t>(sample.first) * vectors + sample.second];
+        if (std::fabs(actual - expected) > 0.01f * (1.0f + std::fabs(expected)))
+            throw std::runtime_error("expert CPU sample mismatch");
+    }
+    if (reference.empty())
+        reference = observed;
+    else if (observed != reference)
+        throw std::runtime_error("expert full-output mismatch");
+}
+
+void run_expert_mode(gb10::Connection &connection, const std::string &mode,
+                     int rows, int columns, int vectors, int iterations, int reuse,
+                     std::vector<float> &reference)
+{
+    size_t bytes = static_cast<size_t>(rows) * columns * sizeof(half);
+    size_t input_count = static_cast<size_t>(columns) * vectors;
+    Allocation expert(mode, bytes, true);
+    std::vector<half> host_input(input_count);
+    void *input = nullptr;
+    float *output = nullptr;
+    std::vector<float> rdma_ms, publish_ms, gemm_ms, total_ms;
+
+    for (size_t i = 0; i < input_count; i++) {
+        int column = i % vectors;
+        host_input[i] = __float2half(((int((i * 7 + column * 11) % 31)) - 15) * 0.03125f);
+    }
+    check(cudaMalloc(&input, input_count * sizeof(half)), "allocate expert input");
+    check(cudaMemcpy(input, host_input.data(), input_count * sizeof(half),
+                     cudaMemcpyHostToDevice), "copy expert input");
+    check(cudaMalloc(&output, static_cast<size_t>(rows) * vectors * sizeof(float)),
+          "allocate expert output");
+    register_paths(connection, expert);
+
+    cudaEvent_t gemm_start, gemm_stop;
+    check(cudaEventCreate(&gemm_start), "expert GEMM start event");
+    check(cudaEventCreate(&gemm_stop), "expert GEMM stop event");
+    for (int iteration = 0; iteration < iterations + 3; iteration++) {
+        auto start = std::chrono::steady_clock::now();
+        if (!gb10::read_remote(connection, 0, 0, bytes))
+            throw std::runtime_error("expert RDMA READ failed");
+        auto received = std::chrono::steady_clock::now();
+        if (expert.dma_fd >= 0) {
+            check(gb10_discard_l2(reinterpret_cast<CUdeviceptr>(expert.gpu), bytes),
+                  "discard expert L2 lines");
+        } else if (expert.staging) {
+            check(cudaMemcpyAsync(expert.gpu, expert.staging, bytes, cudaMemcpyHostToDevice),
+                  "upload expert staging");
+            check(cudaStreamSynchronize(nullptr), "synchronize expert upload");
+        }
+        auto published = std::chrono::steady_clock::now();
+        check(cudaEventRecord(gemm_start), "record expert GEMM start");
+        for (int repeated = 0; repeated < reuse; repeated++)
+            launch_gemm(expert.gpu, input, output, rows, columns, vectors);
+        check(cudaEventRecord(gemm_stop), "record expert GEMM stop");
+        check(cudaDeviceSynchronize(), "expert GEMM");
+        auto finish = std::chrono::steady_clock::now();
+        if (iteration == 0)
+            verify_expert_output(output, host_input, rows, columns, vectors, reference);
+        if (iteration >= 3) {
+            float gpu_ms = 0;
+            check(cudaEventElapsedTime(&gpu_ms, gemm_start, gemm_stop), "expert GEMM elapsed");
+            rdma_ms.push_back(std::chrono::duration<float, std::milli>(received - start).count());
+            publish_ms.push_back(std::chrono::duration<float, std::milli>(published - received).count());
+            gemm_ms.push_back(gpu_ms);
+            total_ms.push_back(std::chrono::duration<float, std::milli>(finish - start).count());
+        }
+    }
+    cudaEventDestroy(gemm_start);
+    cudaEventDestroy(gemm_stop);
+    unregister_paths(connection);
+    cudaFree(output);
+    cudaFree(input);
+    auto median = [](std::vector<float> values) {
+        std::sort(values.begin(), values.end());
+        return values[values.size() / 2];
+    };
+    float total = median(total_ms);
+    double operations = 2.0 * rows * columns * vectors * reuse;
+    printf("expert,%s,paths,%zu,rows,%d,columns,%d,N,%d,reuse,%d,weight_bytes,%zu,"
+           "rdma_ms,%.6f,publish_ms,%.6f,compute_ms,%.6f,per_gemm_ms,%.6f,"
+           "gemm_TFLOP_s,%.3f,total_ms,%.6f,total_GB_s,%.3f\n",
+           mode.c_str(), connection.paths.size(), rows, columns, vectors, reuse, bytes,
+           median(rdma_ms), median(publish_ms), median(gemm_ms),
+           median(gemm_ms) / reuse, operations / (median(gemm_ms) * 1e9),
+           total, bytes / (total * 1e6));
+}
+
+int run_expert(const std::string &host, int control_port, int paths, int rows,
+               int columns, int vectors, int iterations, int reuse,
+               const std::string &only_mode)
+{
+    gb10::Connection connection;
+    std::vector<std::string> devices{"rocep1s0f0", "roceP2p1s0f0"};
+    std::vector<int> gids(paths, 5);
+    std::vector<std::string> modes{"device-direct", "device-staging", "mapped", "host-numa"};
+    std::vector<float> reference;
+    size_t bytes = static_cast<size_t>(rows) * columns * sizeof(half);
+
+    devices.resize(paths);
+    check(cudaSetDevice(0), "cudaSetDevice");
+    check(cudaFree(nullptr), "initialize CUDA");
+    if (!gb10::open_client(connection, devices, gids, host, control_port))
+        throw std::runtime_error("connect expert RDMA server");
+    if (connection.remote_size != bytes)
+        throw std::runtime_error("server and client expert sizes differ");
+    printf("expert_mode,paths,rows,columns,N,reuse,weight_bytes,rdma_ms,publish_ms,"
+           "compute_ms,per_gemm_ms,gemm_TFLOP_s,total_ms,total_GB_s\n");
+    for (const std::string &mode : modes) {
+        if (only_mode.empty() || only_mode == mode)
+            run_expert_mode(connection, mode, rows, columns, vectors, iterations, reuse, reference);
+    }
+    return 0;
+}
+
 __global__ void reduce_partial(const float *local, const float *remote, float *output,
                                size_t count)
 {
@@ -908,9 +1040,10 @@ int run_kv(const std::string &host, int control_port, int paths, int sequence,
 
 int main(int argc, char **argv) try {
     std::string operation = argc > 1 ? argv[1] : "gemv";
-    int rows = operation == "gemv" ? 16384 : operation == "gemm" ? 1024 : 4096;
-    int columns = (operation == "gemm" || operation == "tp") ? 4096 : rows;
+    int rows = operation == "gemv" ? 16384 : (operation == "gemm" || operation == "expert") ? 1024 : 4096;
+    int columns = (operation == "gemm" || operation == "tp" || operation == "expert") ? 4096 : rows;
     int iterations = 30;
+    int reuse = 1;
     int port = 18515;
     int paths = 2;
     int vectors = 16;
@@ -920,15 +1053,15 @@ int main(int argc, char **argv) try {
     std::string host;
     int first_option = 2;
 
-    if (operation == "pipeline" || operation == "tp" || operation == "kv") {
+    if (operation == "pipeline" || operation == "tp" || operation == "kv" || operation == "expert") {
         if (argc < 3) {
-            fprintf(stderr, "usage: %s pipeline HOST | tp HOST | kv HOST [--mode MODE]\n", argv[0]);
+            fprintf(stderr, "usage: %s pipeline HOST | tp HOST | kv HOST | expert HOST [--mode MODE]\n", argv[0]);
             return 2;
         }
         host = argv[2];
         first_option = 3;
     } else if (operation != "gemv" && operation != "gemm") {
-        fprintf(stderr, "usage: %s gemv | gemm | pipeline HOST | tp HOST | kv HOST\n", argv[0]);
+        fprintf(stderr, "usage: %s gemv | gemm | pipeline HOST | tp HOST | kv HOST | expert HOST\n", argv[0]);
         return 2;
     }
     for (int i = first_option; i < argc; i++) {
@@ -946,13 +1079,15 @@ int main(int argc, char **argv) try {
         else if (option == "--vectors") vectors = std::stoi(value());
         else if (option == "--heads") heads = std::stoi(value());
         else if (option == "--head-dim") dimension = std::stoi(value());
+        else if (option == "--reuse") reuse = std::stoi(value());
         else if (option == "--mode") mode = value();
         else throw std::runtime_error("unknown option: " + option);
     }
     if (rows <= 0 || rows % 8 || columns <= 0 || columns % 256 || iterations <= 0 ||
-        (paths != 1 && paths != 2))
-        throw std::runtime_error("rows must be divisible by 8, columns by 256, paths is 1 or 2");
-    if (operation == "gemm" && (rows % 16 || vectors <= 0 || vectors % 16))
+        reuse <= 0 || (paths != 1 && paths != 2))
+        throw std::runtime_error("invalid matrix, iteration, reuse, or path count");
+    if ((operation == "gemm" || operation == "expert") &&
+        (rows % 16 || vectors <= 0 || vectors % 16))
         throw std::runtime_error("GEMM rows and vectors must be divisible by 16");
     if (operation == "kv" && (vectors <= 0 || heads <= 0 || dimension <= 0 || dimension % 16))
         throw std::runtime_error("invalid attention query, head or dimension count");
@@ -964,6 +1099,8 @@ int main(int argc, char **argv) try {
         return run_tp(host, port, paths, rows, columns, vectors, iterations, mode);
     if (operation == "kv")
         return run_kv(host, port, paths, rows, heads, dimension, vectors, iterations, mode);
+    if (operation == "expert")
+        return run_expert(host, port, paths, rows, columns, vectors, iterations, reuse, mode);
     return run_pipeline(host, port, paths, rows, columns, iterations, mode);
 } catch (const std::exception &error) {
     fprintf(stderr, "%s\n", error.what());

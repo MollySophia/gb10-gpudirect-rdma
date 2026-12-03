@@ -14,7 +14,7 @@
 
 NIC 一步填入新数据，不需要 CPU staging；推理则继续使用高效的设备缓存路径。同样的原则也适用于共享 prefix KV 和热 adapter。对于只读一次的数据则未必有优势，例如 TP activation 往往使用 mapped host 已经很好，甚至更快。
 
-这是一个面向 DGX Spark / GB10 的小型研究项目。它包含一个可卸载的内核探针、CPU/dma-buf 映射、双 PCIe function RDMA 测试，以及一个独立的高性能 FP16 GEMV benchmark。
+这是一个面向 DGX Spark / GB10 的小型研究项目。它包含一个可卸载的内核探针、CPU/dma-buf 映射、双 PCIe function RDMA 测试，以及独立的 FP16 GEMV benchmark。
 
 项目回答三个问题：
 
@@ -125,19 +125,6 @@ discard.global.L2 [address], 128;
 - 当前场景适合“网卡写入只读权重或输入，随后 GPU 消费”的方向；
 - GPU→NIC 方向需要单独验证 GPU 写入对 NIC 的可见性，不能照搬这个顺序。
 
-## 一个独立的高性能 GEMV
-
-benchmark 使用 FP16 权重和输入、FP32 累加与输出。实现位于 `src/benchmark.cu`：
-
-- 每个 warp 计算一行；
-- 每个线程每次用 `uint4` 读取 8 个 FP16 权重；
-- warp 内 32 lane 连续向量加载；
-- FP32 FMA 累加，warp shuffle 归约；
-- 纯 GEMV 默认矩阵为 16384×16384，权重 512 MiB，远大于 GB10 的 24 MiB L2；
-- 所有分配方式运行同一个 kernel，并与 CPU 参考结果比较。
-
-它不是通用 BLAS 库，而是一个足够小、内存带宽敏感的 RDMA 消费者。
-
 ## 本机实测
 
 测试环境：DGX Spark、GB10 SM 12.1、Linux `7.0.0-1025-nvidia`、NVIDIA 驱动 `580.178.04`、CX-7。以下只是这台机器和这次配置的测量结果。
@@ -183,6 +170,58 @@ mapped host、HOST_NUMA、managed 和设备指针均被这版 cuBLAS 接受。�
 大权重下趋势不同：32/64 MiB、N=128 时 HOST_NUMA 和 mapped host 反而更快。因此内存放置的优劣必须结合 working set 和 kernel 形状，不能把热缓存结论推广到所有 GEMM。
 
 完整扫描见 `results/cublas-sweep.log`，profiler 输出见 `results/cublas-kernels.txt`。
+
+### Expert-cache 风格流水线：RDMA 填槽后的热点复用
+
+这个实验模拟 expert cache 中的一个热槽。远端只读 expert 库通过双 PF RDMA 填充一个 8 MiB 缓存槽，GPU 随后对槽内数据执行 N=64 的 cuBLAS GEMM。reuse 次数控制同一热槽在下一次填充前被多少批 GEMM 复用。
+
+```text
+远端 expert 库
+        │
+        ▼
+RDMA 填充一个 8 MiB 缓存槽
+        │
+        ▼
+必要的 host 上传或设备 L2 discard
+        │
+        ▼
+同一热槽被 1 / 8 / 32 批 GEMM 复用
+```
+
+与只传输一次的 activation 不同，这个工况把缓存填充成本和设备内存访问路径的复用收益分开。复用次数越高，后续 GPU 访问就越比最初的 RDMA 传输更重要。
+
+每组配置预热 3 次、计时 30 次。所有分配路径都检查 CPU 采样结果，并在模式之间逐位比较完整输出。
+
+下表为一次缓存填充加上全部关联 GEMM 的总耗时，越小越好：
+
+| 复用次数 | device-direct | Host staging | mapped host | HOST_NUMA |
+|---:|---:|---:|---:|---:|
+| 1 | **0.625 ms** | 0.746 ms | 0.651 ms | 0.645 ms |
+| 8 | **0.832 ms** | 0.952 ms | 1.269 ms | 1.230 ms |
+| 32 | **1.244 ms** | 1.359 ms | 3.063 ms | 2.933 ms |
+
+device-direct 相对 HOST_NUMA 的吞吐约为：
+
+- 复用 1 次：**1.03×**；
+- 复用 8 次：**1.48×**；
+- 复用 32 次：**2.36×**。
+
+复用 32 次时，单次 GEMM 时间分别为：device-direct **0.0181 ms**、mapped host **0.0752 ms**、HOST_NUMA **0.0712 ms**。填充成本被摊薄，而设备内存路径保留了热权重复用。
+
+Host staging 同样从设备内存计算，因此高复用时 GEMM 性能接近 device-direct，但它仍需额外的 host→device 上传。mapped 和 HOST_NUMA 虽不需要上传，却在该热缓存工况中重复 GPU 读取较慢。
+
+这是 **expert-cache 风格的微基准**，不是完整模型服务测试。远端提供确定性的只读 expert 数据，不执行远端 expert GPU kernel。原始结果见 `results/expert-n64-r1.log`、`results/expert-n64-r8.log` 和 `results/expert-n64-r32.log`。
+
+复现 reuse=32：
+
+```bash
+# 远端：8 MiB expert 分配
+sudo ./server --rows 1024 --columns 4096 --paths 2
+
+# Spark：每份缓存填充后复用 32 次，N=64
+sudo ./benchmark expert 192.168.30.32 --rows 1024 --columns 4096 \
+  --vectors 64 --reuse 32 --iterations 30
+```
 
 ### 同一组 RDMA → GEMV 流水线
 
@@ -458,7 +497,7 @@ sudo ./cpu_free 192.168.30.32 --transfers 20 --bytes 2097152
 5. **缓存一致性由调用者负责。** CPU mmap、NIC DMA 和 GPU L2 之间不是无条件透明一致。尤其不能把 discard 当作脏数据写回。
 6. **同步尚未深度融合。** 权重流水线是顺序执行的 RDMA→发布→GEMV；TP 允许本地 GEMM 与 RDMA 重叠。两者都没有实现双缓冲、多 buffer 在途或 CUDA graph 优化。
 7. **网络控制面很简单。** TCP 交换使用 IPv4、本机字节序、无认证，仅适用于可信实验网络。RoCE 设备名、GID、IP 和 MTU 需要手工匹配。
-8. **性能结论有边界。** 当前覆盖 FP16 GEMV、cuBLAS GEMM、TP-shaped activation 和非融合 shared-prefix attention；只测试了部分形状和这台机器，不能直接推广到完整模型、FlashAttention 或长稳运行。
+8. **性能结论有边界。** 当前覆盖 FP16 GEMV、cuBLAS GEMM、expert-cache 复用、TP-shaped activation 和非融合 shared-prefix attention；只测试了部分形状和这台机器，不能直接推广到完整模型、FlashAttention 或长稳运行。
 9. **不改变官方支持状态。** 本项目不能使公开 `nvidia-peermem`、标准设备 dma-buf 或 GDS 路径变成受支持能力。
 
 ## 文件导览
@@ -470,8 +509,8 @@ src/capture.c           分配时的 RM 句柄捕获
 src/export.c            cudaMalloc 到 dma-buf 的导出
 src/discard_l2.cu       GPU L2 discard kernel
 src/rdma.cpp            RC QP、TCP 控制面、双路径 RDMA READ
-src/server.cpp          远端只读矩阵、TP partial 与 KV 数据源
-src/benchmark.cu        GEMV、cuBLAS GEMM、RDMA 流水线、TP reduce 与共享 KV attention
+src/server.cpp          远端只读矩阵、expert、TP partial 与 KV 数据源
+src/benchmark.cu        GEMV、cuBLAS GEMM、expert 复用、RDMA 流水线、TP reduce 与共享 KV attention
 src/push_rdma.cpp       Push 模式 RC WRITE 与 host-pinned 信号
 src/push_server.cpp     远端 push 发送端
 src/cpu_free.cu         GPU 常驻轮询、discard 与校验
