@@ -166,17 +166,17 @@ nvjet_sm121_hss_mma_16x32x64_16_16x16x64_tmaAB_bz_NNNN
 
 This cuBLAS version accepted mapped-host, HOST_NUMA, managed, and device pointers. Every mode is checked against CPU samples, and complete outputs are compared bitwise across allocations.
 
-The following are selected results from 50 timed calls. Values are milliseconds per GEMM; lower is better.
+The following are selected results from 50 timed calls. Values are **TFLOP/s**; higher is better. Corresponding millisecond timings are retained in the raw logs.
 
-| Weight size | N | Device | Device-direct | HOST_NUMA | HOST_NUMA / device time |
-|---:|---:|---:|---:|---:|---:|
-| 8 MiB | 16 | **0.01238** | **0.01243** | 0.10406 | **8.41×** |
-| 8 MiB | 32 | **0.01296** | **0.01292** | 0.10841 | **8.37×** |
-| 8 MiB | 64 | **0.01733** | **0.01735** | 0.20914 | **12.07×** |
-| 8 MiB | 128 | **0.02085** | **0.02120** | 0.21698 | **10.41×** |
-| 16 MiB | 128 | **0.04002** | **0.03992** | 0.28003 | **7.00×** |
-| 32 MiB | 128 | 0.15205 | 0.15214 | **0.11698** | 0.77× |
-| 64 MiB | 128 | 0.32782 | 0.32439 | **0.24347** | 0.74× |
+| Weight size | N | Device | Device-direct | HOST_NUMA |
+|---:|---:|---:|---:|---:|
+| 8 MiB | 16 | **10.84** | **10.80** | 1.29 |
+| 8 MiB | 32 | **20.71** | **20.78** | 2.48 |
+| 8 MiB | 64 | **30.99** | **30.95** | 2.57 |
+| 8 MiB | 128 | **51.50** | **50.65** | 4.95 |
+| 16 MiB | 128 | **53.67** | **53.80** | 7.67 |
+| 32 MiB | 128 | 28.25 | 28.23 | **36.72** |
+| 64 MiB | 128 | 26.20 | 26.48 | **35.28** |
 
 At 8 MiB and N=128, device-direct reaches **50.65 TFLOP/s**, compared with **51.50 TFLOP/s** for ordinary device memory and **4.95 TFLOP/s** for HOST_NUMA. Real Tensor Core GEMM therefore exhibits the same hot-weight L2 reuse, and device-direct preserves ordinary device-allocation performance.
 
