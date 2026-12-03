@@ -2,6 +2,25 @@
 
 [简体中文](README_zh.md)
 
+## TL;DR
+
+The strongest use case is **an externally populated, GPU-resident cache whose hot contents are read repeatedly**. RDMA fills or replaces cache slots, while the GPU continues to use the ordinary device-memory path and benefits from L2 reuse.
+
+A concrete example is an expert cache in Spark's memory:
+
+```text
+Remote expert store → RDMA fills a cold cache slot → many hot expert reads
+```
+
+The NIC fills new data in one step, with no CPU staging, while inference retains device-cache performance. The same principle applies to shared-prefix KV blocks and hot adapters. It does not imply a benefit for read-once data: mapped host memory is often as good as, or better than, device-direct for TP activations.
+
+Selected measurements on this machine:
+
+- An 8 MiB, N=64 Tensor Core GEMM reaches **30.95 TFLOP/s** with device-direct versus **2.57 TFLOP/s** with HOST_NUMA.
+- An 8 MiB single-query KV attention call is **2.65× faster** with device-direct than mapped host.
+- Dual-PF RDMA→GEMV reaches **18.48 GB/s**, versus **9.66 GB/s** with one PF.
+- A push-mode experiment demonstrates **zero local CPU WQE submissions and CQ polls** during steady-state receives.
+
 This is a small research project for DGX Spark / GB10. It contains an unloadable kernel probe, CPU dma-buf mappings, dual-PCIe-function RDMA tests, and standalone FP16 GEMV, cuBLAS GEMM, TP-shaped, and shared-prefix KV-cache benchmarks.
 
 The project investigates three questions:
@@ -27,6 +46,19 @@ Each common alternative has trade-offs:
 - `cudaHostAllocMapped` can be registered with the NIC and read by the GPU through a shared mapping, but its GPU access path differs from device memory.
 - `cuMemCreate(HOST_NUMA)` lets the CPU, GPU, and NIC use the same memory, but GPU access can still be slower than a device allocation.
 - `cudaMalloc` plus host staging preserves device-side GEMV performance at the cost of an additional GPU↔host copy.
+
+The following 512 MiB GEMV results provide a concrete comparison. They measure GPU-side effective throughput, not RDMA throughput.
+
+| Allocation | Direct CPU access | Direct NIC registration | 512 MiB GEMV |
+|---|---|---|---:|
+| `cudaMalloc` | No | No | 248.9 GB/s |
+| `cudaMallocManaged` + prefetch | Yes | Not assumed; not used here | 165.5 GB/s |
+| `cudaHostAllocMapped` | Yes | Yes | 228.2 GB/s |
+| `cuMemCreate(HOST_NUMA)` | Yes | Yes | 258.0 GB/s |
+
+High sequential-read bandwidth does not imply effective hot-data reuse. In a separate sequential scan, device, mapped-host, and HOST_NUMA allocations reached **241.6**, **234.9**, and **233.8 GB/s**, respectively. But with the same production NVFP4 projection kernel and 250 routes repeatedly reading one hot expert, elapsed times were **0.601 ms** for device memory, **4.861 ms** for mapped host, and **4.370 ms** for HOST_NUMA.
+
+Nsight sampling of that same kernel recorded **67.97% L2 sector hits** for device memory versus **16.22%** for mapped host. HOST_NUMA counters were not collected, so this document does not assign it a specific hit rate. The important point is that allocation choice changes both the memory path and cache behavior, not merely CPU/NIC accessibility.
 
 This project takes another approach: **keep the original device allocation, locate its physical memdesc inside RM, and explicitly export a dma-buf.**
 
@@ -422,23 +454,6 @@ sudo ./cpu_free 192.168.30.32 --transfers 20 --bytes 2097152
 ```
 
 This demonstrates a local-CPU-free steady-state receive path. It does not claim zero CPU involvement on both hosts: the remote CPU still submits work, and setup, error recovery, and final synchronization remain host responsibilities.
-
-## Does L2 discard still bypass the CPU?
-
-**It bypasses the CPU data path, but it does not eliminate CPU or software synchronization.**
-
-In the current device-direct path:
-
-- the payload moves from remote memory through the NIC directly into device-allocated physical memory;
-- the CPU does not read or copy the payload;
-- no host staging or `cudaMemcpy` is required;
-- L2 discard is a **GPU instruction**, not a CPU bounce buffer;
-- the CPU still creates QPs, submits WQEs, polls CQs, and triggers subsequent work;
-- the prototype uses host synchronization and a separate discard kernel, which add control-plane overhead.
-
-The accurate description is **zero CPU payload copies / zero host staging**, not zero CPU involvement.
-
-The measured publication stage for discard has a median of approximately 0.016 ms in the weight-pipeline example, much smaller than its RDMA time. Discard is nevertheless neither free nor safe for every data flow. It can be integrated more closely with consumer stream/graph scheduling, but the CQ→discard→consumer order must remain intact.
 
 ## Limitations
 

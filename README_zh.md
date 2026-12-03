@@ -2,6 +2,25 @@
 
 [English](README.md)
 
+## TL;DR
+
+最适合的场景是：**由外部填充设备常驻缓存，而其中的热数据会被 GPU 反复读取。** RDMA 负责填充或替换缓存槽，GPU 继续使用普通设备内存访问路径，并保留 L2 复用优势。
+
+一个直观例子是在 Spark 的内存中维护 expert cache：
+
+```text
+远端 expert 库 → RDMA 填充冷缓存槽 → 热点 expert 被反复读取
+```
+
+NIC 一步填入新数据，不需要 CPU staging；推理则继续使用高效的设备缓存路径。同样的原则也适用于共享 prefix KV 和热 adapter。对于只读一次的数据则未必有优势，例如 TP activation 往往使用 mapped host 已经很好，甚至更快。
+
+本机的代表性结果：
+
+- 8 MiB、N=64 的 Tensor Core GEMM：device-direct 为 **30.95 TFLOP/s**，HOST_NUMA 为 **2.57 TFLOP/s**。
+- 8 MiB、单 query 的 KV attention：device-direct 比 mapped host 快 **2.65 倍**。
+- 双 PF RDMA→GEMV 达到 **18.48 GB/s**，单 PF 为 **9.66 GB/s**。
+- push 实验证明稳态接收过程中本地 CPU 的 WQE 提交和 CQ 轮询均为零。
+
 这是一个面向 DGX Spark / GB10 的小型研究项目。它包含一个可卸载的内核探针、CPU/dma-buf 映射、双 PCIe function RDMA 测试，以及一个独立的高性能 FP16 GEMV benchmark。
 
 项目回答三个问题：
@@ -27,6 +46,19 @@ GB10 的 CPU、GPU 和 CX-7 可以共享物理 DRAM，但 CUDA 分配方式决�
 - `cudaHostAllocMapped` 可以直接注册给 NIC，GPU 通过共享映射读取，但访问路径不同于设备分配；
 - `cuMemCreate(HOST_NUMA)` 可以让 CPU、GPU、NIC 使用同一内存，但 GPU 访问性能仍可能低于设备分配；
 - `cudaMalloc + host staging` 保留设备 GEMV 性能，却需要额外的 GPU↔host 复制。
+
+下面的 512 MiB GEMV 是一组具体的 GPU 侧有效吞吐对照，不是 RDMA 带宽。
+
+| 分配方式 | CPU 直接访问 | NIC 直接注册 | 512 MiB GEMV |
+|---|---|---|---:|
+| `cudaMalloc` | 否 | 否 | 248.9 GB/s |
+| `cudaMallocManaged` + prefetch | 是 | 不据此推断；本测试未使用 | 165.5 GB/s |
+| `cudaHostAllocMapped` | 是 | 是 | 228.2 GB/s |
+| `cuMemCreate(HOST_NUMA)` | 是 | 是 | 258.0 GB/s |
+
+顺序读带宽高不代表热点复用好。另一组顺序扫描中，设备、mapped host、HOST_NUMA 分别达到 **241.6、234.9、233.8 GB/s**。但同一个生产 NVFP4 projection kernel 中，250 条 route 反复读取一个热 expert 时，设备、mapped host、HOST_NUMA 分别耗时 **0.601、4.861、4.370 ms**。
+
+Nsight 对同一 kernel 的采样记录到：设备内存的 L2 sector 命中率为 **67.97%**，mapped host 为 **16.22%**。HOST_NUMA 没有采集该项计数，因此本文不为其指定命中率。重点是分配方式会同时改变内存路径和缓存行为，而不只是 CPU/NIC 能否访问。
 
 本项目尝试另一条路：**保留原来的 `cudaMalloc` 分配，在 RM 内部找到它的物理 memdesc，再显式导出 dma-buf。**
 
@@ -421,23 +453,6 @@ sudo ./cpu_free 192.168.30.32 --transfers 20 --bytes 2097152
 ```
 
 这证明的是本地 CPU 不参与稳态接收路径，不是两台机器都零 CPU：远端 CPU 仍提交工作，初始化、异常恢复和最终同步仍由主机负责。
-
-## “有 L2 discard，还能算绕过 CPU 吗？”
-
-**可以绕过 CPU 数据面，但不能宣称完全不需要 CPU 或软件同步。**
-
-当前 device-direct 路径中：
-
-- payload 由远端内存经 NIC 直接写入设备分配的物理内存；
-- CPU 不读取或复制 payload；
-- 不需要 host staging，也不执行 `cudaMemcpy`；
-- L2 discard 是 **GPU 指令**，不是 CPU bounce buffer；
-- CPU 仍负责创建 QP、提交 WQE、轮询 CQ 和触发后续工作；
-- 当前原型使用主机同步和独立 discard kernel，仍有控制面开销。
-
-所以准确说法是：**零 CPU payload copy / 零 host staging，而不是零 CPU 参与。**
-
-discard 的实测发布阶段中位数约 0.016 ms，远小于本例的 RDMA 时间。不过它不是免费的，也不是任意数据流都安全。要进一步减少开销，可以把 discard 融合进消费者的 stream/graph 调度，但必须保持 CQ→discard→GEMV 的顺序。
 
 ## 局限性
 
