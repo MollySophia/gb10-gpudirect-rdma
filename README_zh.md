@@ -109,6 +109,8 @@ rocep1s0f0            roceP2p1s0f0
 
 实测中，RDMA WRITE 的 CQ 已成功，CPU 也能看到新数据，但 CUDA 仍可能读到旧的 GPU L2 内容。当前 GPU 的 `cuFlushGPUDirectRDMAWrites` 路径不能解决这个问题。
 
+这种可见性缺口可能是 NVIDIA 不在 GB10 上开放标准 GPUDirect RDMA 的原因之一：仅让 DMA 页面可访问还不够，受支持的平台还需要明确的 GPU 可见性和排序语义。**这是基于实验的推测，不是 NVIDIA 已确认的根因。**
+
 本项目在 RDMA 完成后启动一个很小的 GPU kernel：
 
 ```ptx

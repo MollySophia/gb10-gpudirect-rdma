@@ -109,6 +109,8 @@ For a device's first attachment, the module calls `dma_map_phys` for every physi
 
 In our tests, an RDMA WRITE completed successfully and the CPU saw the new data, while CUDA still read stale GPU L2 contents. The current `cuFlushGPUDirectRDMAWrites` path did not solve this problem.
 
+This visibility gap may help explain why NVIDIA does not expose standard GPUDirect RDMA on GB10. Making DMA pages accessible is not enough; a supported platform also needs defined GPU visibility and ordering semantics. **This is an inference from our experiments, not an NVIDIA-confirmed root cause.**
+
 After RDMA completion, this project launches a small GPU kernel containing:
 
 ```ptx
