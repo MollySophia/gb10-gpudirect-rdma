@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/ioctl.h>
 
 typedef struct {
@@ -30,6 +31,11 @@ void gpudirect_get_alloc(uint32_t *client, uint32_t *memory)
     *memory = captured_memory;
 }
 
+int gpudirect_snoop_enabled(void)
+{
+    return getenv("FORCE_SNOOP") || getenv("FORCE_UNCACHED");
+}
+
 int ioctl(int fd, unsigned long request, ...)
 {
     va_list args;
@@ -41,6 +47,20 @@ int ioctl(int fd, unsigned long request, ...)
     va_start(args, request);
     parameter = va_arg(args, void *);
     va_end(args);
+    if (parameter && capture_enabled && gpudirect_snoop_enabled() &&
+        ((request >> 8) & 0xff) == 'F' && (request & 0xff) == 0x2b) {
+        nvos21_params *p = parameter;
+        if (p->klass == 0x3e && p->parameters) {
+            uint32_t *attr = (uint32_t *)(uintptr_t)(p->parameters + 24);
+            uint32_t *attr2 = (uint32_t *)(uintptr_t)(p->parameters + 28);
+            int uncached = getenv("FORCE_UNCACHED") != NULL;
+            *attr = (*attr & ~(3U << 8)) | (2U << 8);
+            if (uncached)
+                *attr2 = (*attr2 & ~(3U << 2)) | (2U << 2);
+            fprintf(stderr, "Snooped allocation: attr=%#x attr2=%#x uncached=%d\n",
+                    *attr, *attr2, uncached);
+        }
+    }
     rc = real_ioctl(fd, request, parameter);
     if (parameter && ((request >> 8) & 0xff) == 'F' && (request & 0xff) == 0x2b) {
         nvos21_params *p = parameter;

@@ -6,7 +6,14 @@
 
 This is not a complete GPUDirect RDMA implementation: the direct path requires an explicit `discard.global.L2` after RDMA writes before the GPU consumes the data, rather than providing transparent coherence. See the [coherence report](docs/coherency-snoop-report.md#gb10-hardware-and-coherence-analysis) for our analysis of the GB10 hardware and mapping behavior.
 
-The strongest use case is **an externally populated, GPU-resident cache whose hot contents are read repeatedly**. RDMA fills or replaces cache slots, while the GPU continues to use the ordinary device-memory path and benefits from L2 reuse.
+Two direct-allocation paths were characterized:
+
+| Path | 512 MiB pure read | GPU L2 reuse | Coherence requirements | Status |
+|---|---:|---|---|---|
+| Cached, non-snooped direct | ~258 GB/s | Preserved | Explicit L2 discard after NIC writes | Implemented in this repository |
+| Uncached + snoop | ~257 GB/s | Sacrificed | Bidirectional CPU/NIC access without discard in the tested protocols | Experimental; opt-in implementation included |
+
+The strongest use case for the default cached path is **an externally populated, GPU-resident cache whose hot contents are read repeatedly**. RDMA fills or replaces cache slots, while the GPU continues to use the ordinary device-memory path and benefits from L2 reuse.
 
 A concrete example is an expert cache in Spark's memory:
 
@@ -15,6 +22,8 @@ Remote expert store → RDMA fills a cold cache slot → many hot expert reads
 ```
 
 The NIC fills new data in one step, with no CPU staging, while inference retains device-cache performance. The same principle applies to shared-prefix KV blocks and hot adapters. It does not imply a benefit for read-once data: mapped host memory is often as good as, or better than, device-direct for TP activations.
+
+Uncached+snoop is more appropriate for streaming or read-once data and bidirectional activation transfers. Cached+snoop is also possible, but its measured pure-read bandwidth was only ~164 GB/s; it is not the recommended default. Details and raw measurements are in the [coherence report](docs/coherency-snoop-report.md).
 
 This is a small research project for DGX Spark / GB10. It contains an unloadable kernel probe, CPU dma-buf mappings, dual-PCIe-function RDMA tests, and standalone FP16 GEMV, cuBLAS GEMM, TP-shaped, and shared-prefix KV-cache benchmarks.
 
@@ -400,6 +409,24 @@ Run an 8 MiB, N=16 cuBLAS GEMM. Change `--rows` and `--vectors` to sweep the sha
 ```bash
 sudo ./benchmark gemm --rows 1024 --columns 4096 --vectors 16 --iterations 20
 ```
+
+### Optional coherent allocation modes
+
+The captured direct allocations support two opt-in modes:
+
+- `FORCE_SNOOP=1`: cached+snoop;
+- `FORCE_UNCACHED=1`: uncached+snoop; this also enables snoop.
+
+In either mode, `gb10_discard_l2()` becomes a no-op in the included direct benchmarks and selftests. The switches apply only to captured allocations made by this project's programs, not to unrelated CUDA allocations.
+
+Run the dual-PF test with uncached+snoop:
+
+```bash
+cd build
+sudo env FORCE_UNCACHED=1 ./selftest dual-pf
+```
+
+The same environment variable can be passed to `benchmark` for the pipeline, expert, TP, or KV direct mode. These are experimental allocation controls; the default non-snooped path is unchanged.
 
 ## Two-host tests
 

@@ -1,0 +1,13 @@
+name=Thor
+compute=10.1
+driver=12080 runtime=12090
+total_GiB=20.000
+L2_MiB=24.000
+pageableMemoryAccess=0
+pageableMemoryAccessUsesHostPageTables=0
+concurrentManagedAccess=0
+managedMemory=1
+hostRegisterSupported=1
+canMapHostMemory=1
+canUseHostPointerForRegisteredMem=0
+host_numa=0

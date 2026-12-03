@@ -1,0 +1,2 @@
+snoop uncached allocation: attr=0x1a000200 attr2=0x8
+coherency,rounds,100,bytes,2097152,cpu_to_gpu_mismatches,0,gpu_to_cpu_mismatches,0,discard_used,0,cuda_sync_per_round,0

@@ -1,0 +1,13 @@
+name=NVIDIA GB10
+compute=12.1
+driver=13000 runtime=13000
+total_GiB=121.623
+L2_MiB=24.000
+pageableMemoryAccess=1
+pageableMemoryAccessUsesHostPageTables=1
+concurrentManagedAccess=1
+managedMemory=1
+hostRegisterSupported=1
+canMapHostMemory=1
+canUseHostPointerForRegisteredMem=1
+host_numa=0

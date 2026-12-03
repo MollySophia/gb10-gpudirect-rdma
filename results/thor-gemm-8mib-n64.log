@@ -1,0 +1,8 @@
+mode,rows,columns,vectors,weight_bytes,gemm_ms,gemm_TFLOP_s
+device,1024,4096,64,8388608,0.022716,23.634
+managed,error,prefetch managed weights: CUDA driver error 101
+managed-no-prefetch,1024,4096,64,8388608,0.023667,22.685
+mapped,1024,4096,64,8388608,0.033506,16.023
+registered,1024,4096,64,8388608,0.033241,16.151
+host-numa,1024,4096,64,8388608,0.033097,16.221
+pageable,skipped,pageableMemoryAccess=0

@@ -1,0 +1,8 @@
+mode,rows,columns,weight_bytes,gemv_ms,gemv_GB_s
+device,16384,16384,536870912,1.982445,270.813
+managed,error,prefetch managed weights: invalid device ordinal
+managed-no-prefetch,16384,16384,536870912,2.001020,268.299
+mapped,16384,16384,536870912,1.964040,273.350
+registered,16384,16384,536870912,1.965814,273.104
+host-numa,16384,16384,536870912,1.962649,273.544
+pageable,skipped,pageableMemoryAccess=0

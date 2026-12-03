@@ -1,0 +1,4 @@
+RDMA client ready: paths=2 bytes=8388608
+RM allocation class=0x3e object=0x5c00008c
+expert_mode,paths,rows,columns,N,reuse,weight_bytes,rdma_ms,publish_ms,compute_ms,per_gemm_ms,gemm_TFLOP_s,total_ms,total_GB_s
+expert,device-direct,paths,2,rows,1024,columns,4096,N,1,reuse,32,weight_bytes,8388608,rdma_ms,0.420634,publish_ms,0.007680,compute_ms,0.432576,per_gemm_ms,0.013518,gemm_TFLOP_s,0.621,total_ms,0.866083,total_GB_s,9.686

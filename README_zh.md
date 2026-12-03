@@ -4,7 +4,16 @@
 
 ## TL;DR
 
-最适合的场景是：**由外部填充设备常驻缓存，而其中的热数据会被 GPU 反复读取。** RDMA 负责填充或替换缓存槽，GPU 继续使用普通设备内存访问路径，并保留 L2 复用优势。
+这不是完整的 GPUDirect RDMA 实现：direct 路径在 RDMA 写入后、GPU 消费数据前，需要显式执行 `discard.global.L2`，并不提供透明一致性。GB10 硬件和映射行为分析见[一致性调查报告](docs/coherency-snoop-report.md#gb10-hardware-and-coherence-analysis)。
+
+我们测试了两种 direct 分配路径：
+
+| 路径 | 512 MiB 纯读取 | GPU L2 复用 | 一致性要求 | 状态 |
+|---|---:|---|---|---|
+| Cached、非 snoop direct | 约 258 GB/s | 保留 | NIC 写入后显式执行 L2 discard | 本仓库已实现 |
+| Uncached + snoop | 约 257 GB/s | 放弃 | 已测试协议中 CPU/NIC 双向访问无需 discard | 实验性质；包含可选实现 |
+
+默认 cached 路径最适合的场景是：**由外部填充设备常驻缓存，而其中的热数据会被 GPU 反复读取。** RDMA 负责填充或替换缓存槽，GPU 继续使用普通设备内存访问路径，并保留 L2 复用优势。
 
 一个直观例子是在 Spark 的内存中维护 expert cache：
 
@@ -13,6 +22,8 @@
 ```
 
 NIC 一步填入新数据，不需要 CPU staging；推理则继续使用高效的设备缓存路径。同样的原则也适用于共享 prefix KV 和热 adapter。对于只读一次的数据则未必有优势，例如 TP activation 往往使用 mapped host 已经很好，甚至更快。
+
+Uncached+snoop 更适合流式、只读一次的数据以及双向 activation 传输。Cached+snoop 同样可行，但实测纯读取带宽只有约 164 GB/s，不建议作为默认选择。详细数据和原始日志见[一致性调查报告](docs/coherency-snoop-report.md)。
 
 这是一个面向 DGX Spark / GB10 的小型研究项目。它包含一个可卸载的内核探针、CPU/dma-buf 映射、双 PCIe function RDMA 测试，以及独立的 FP16 GEMV benchmark。
 
@@ -398,6 +409,24 @@ sudo ./benchmark gemv --iterations 50
 ```bash
 sudo ./benchmark gemm --rows 1024 --columns 4096 --vectors 16 --iterations 20
 ```
+
+### 可选的一致性分配模式
+
+捕获的 direct 分配支持两个默认关闭的选项：
+
+- `FORCE_SNOOP=1`：cached+snoop；
+- `FORCE_UNCACHED=1`：uncached+snoop，同时自动启用 snoop。
+
+在任一模式下，本项目的 direct benchmark 和 selftest 中的 `gb10_discard_l2()` 都不会真正执行 discard。这些选项只影响本项目程序捕获的分配，不影响无关 CUDA 分配。
+
+使用 uncached+snoop 运行双 PF 测试：
+
+```bash
+cd build
+sudo env FORCE_UNCACHED=1 ./selftest dual-pf
+```
+
+同样可以把该环境变量传给 `benchmark` 的 pipeline、expert、TP 或 KV direct 模式。这些仍是实验性分配控制；默认非 snoop 路径保持不变。
 
 ## 双机测试
 

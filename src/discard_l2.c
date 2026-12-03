@@ -2,6 +2,8 @@
 #include <cuda.h>
 #include <stddef.h>
 
+int gpudirect_snoop_enabled(void);
+
 CUresult gb10_discard_l2(CUdeviceptr pointer, size_t size)
 {
     static CUmodule module;
@@ -10,6 +12,9 @@ CUresult gb10_discard_l2(CUdeviceptr pointer, size_t size)
     unsigned long long bytes = size;
     void *arguments[] = {&base, &bytes};
     CUresult rc;
+
+    if (gpudirect_snoop_enabled())
+        return CUDA_SUCCESS;
 
     if (!function) {
         rc = cuModuleLoad(&module, "discard_l2.ptx");

@@ -14,6 +14,7 @@ The investigation asked whether an ordinary device allocation could retain GPU c
 4. Managed memory already uses a cached coherent SYS mapping on this machine. A runtime kprobe observed its 2 MiB UVM block PTE being made with `UVM_APERTURE_SYS` and `UVM_MMU_PTE_FLAGS_CACHED`; `make_pte_hopper` encodes that aperture as `SYSTEM_COHERENT_MEMORY`.
 5. Managed and explicitly snooped device-direct GEMV results are nearly identical around 163–165 GB/s. This supports the mapping-level finding, but bandwidth alone is not treated as proof.
 6. Coherent operation is not performance-neutral. It substantially reduced the tested streaming GEMV bandwidth, while the selected hot-weight Tensor Core GEMM was unaffected within run-to-run variation.
+7. A direct `SYS_COH`+uncached allocation recovered approximately 257 GB/s of pure-read bandwidth and passed both the persistent CPU coherence test and the two-host bidirectional NIC protocol without L2 discard. This is a validated GPUDirect-style research path, not an officially supported GPUDirect RDMA implementation.
 
 ## GB10 hardware and coherence analysis
 
@@ -56,6 +57,149 @@ The RM mapping source itself describes `SYS_COH` as the less-performant mode and
 No concurrent CPU/NIC traffic was present during the GEMV timing loop, so the reduction cannot simply be assigned to network-generated snoop traffic. Possible contributors include coherent-request handling, cache-state maintenance, and differences in the memory access path. The experiments do not isolate the microarchitectural cause.
 
 These observations establish the behavior of the tested mappings on this machine. They do not prove that any capability is physically absent from the GB10 die, that every SoC engine uses the CX-7 path, or that NVIDIA supports GPUDirect RDMA on this configuration.
+
+## Thor malloc-path measurements
+
+The same FP16 GEMV kernel and cuBLAS FP16/FP32 Tensor Core GEMM were run on a Thor machine with CUDA driver 12080, runtime 12090, compute capability 10.1, 20 GiB of memory, and 24 MiB of L2. Its reported CUDA capabilities included:
+
+```text
+pageableMemoryAccess=0
+pageableMemoryAccessUsesHostPageTables=0
+concurrentManagedAccess=0
+managedMemory=1
+hostRegisterSupported=1
+canMapHostMemory=1
+canUseHostPointerForRegisteredMem=0
+host_numa=0
+```
+
+Thus this system does not expose the pageable-host direct-access path described for newer Tegra configurations. Pageable mode was skipped rather than benchmarked as a valid GPU pointer. `cudaMemPrefetchAsync` to device 0 returned `invalid device ordinal`, so the managed result below is the default no-prefetch path, not a prefetched result. Registered memory was used through `cudaHostRegister(..., cudaHostRegisterMapped)` plus `cudaHostGetDevicePointer`.
+
+Each GEMV point includes 10 warmups and 50 timed calls. Values are effective weight-byte throughput, not independent DRAM-controller measurements. The 32 MiB buffer is only 1.33× the 24 MiB L2 and includes substantial cache reuse; 128 MiB and 512 MiB are approximately 5.3× and 21.3× L2.
+
+| Allocation path | 32 MiB GEMV | 128 MiB GEMV | 512 MiB GEMV, repeat |
+|---|---:|---:|---:|
+| `cudaMalloc` | 260.96 GB/s | 268.89 GB/s | 270.81 GB/s |
+| `cudaMallocManaged`, no prefetch | 283.21 GB/s | 268.18 GB/s | 268.30 GB/s |
+| `cudaHostAllocMapped` | 290.27 GB/s | 280.37 GB/s | 273.35 GB/s |
+| Host registered + mapped | 297.62 GB/s | 281.32 GB/s | 273.10 GB/s |
+| `cuMemCreate(HOST_NUMA)` | 299.03 GB/s | 280.78 GB/s | 273.54 GB/s |
+| Pageable host direct | Skipped: unsupported | Skipped: unsupported | Skipped: unsupported |
+
+Registered memory was fastest among the non-device paths in the cache-friendly 32 MiB case and remained slightly faster than managed at 128/512 MiB. It did not maintain a meaningful advantage over mapped pinned memory at 512 MiB. These results are consistent with the documentation's relative Host Registered versus Unified statement, but do not show a large streaming-bandwidth win from full coherency.
+
+The 8 MiB, N=64 GEMM comparison was:
+
+| Allocation path | Tensor Core GEMM |
+|---|---:|
+| `cudaMalloc` | 23.63 TFLOP/s |
+| `cudaMallocManaged`, no prefetch | 22.69 TFLOP/s |
+| `cudaHostAllocMapped` | 16.02 TFLOP/s |
+| Host registered + mapped | 16.15 TFLOP/s |
+| `cuMemCreate(HOST_NUMA)` | 16.22 TFLOP/s |
+
+Here ordinary device memory preserved the hot-cache/compute advantage, while the host-backed paths were slower. This differs from the Spark snoop-direct result, where the selected GEMM was unaffected, and reinforces that Thor managed behavior cannot be equated with the cached coherent mapping observed on Spark.
+
+Raw logs: `results/thor-device-info.log`, `results/thor-gemv-32mib.log`, `results/thor-gemv-128mib.log`, `results/thor-gemv-512mib.log`, `results/thor-gemv-512mib-r2.log`, and `results/thor-gemm-8mib-n64.log`.
+
+### Spark cross-check with the identical standalone benchmark
+
+To rule out a benchmark-program or prefetch explanation, the same standalone source used on Thor was rebuilt natively on Spark and checked for matching outputs within every run. Spark reported `pageableMemoryAccess=1`, `pageableMemoryAccessUsesHostPageTables=1`, `concurrentManagedAccess=1`, and `canUseHostPointerForRegisteredMem=1`; these are materially different capabilities from the tested Thor system.
+
+The 512 MiB GEMV cross-check produced:
+
+| Allocation path | Spark |
+|---|---:|
+| `cudaMalloc` | 250.25 GB/s |
+| `cudaMallocManaged` + prefetch | 164.77 GB/s |
+| `cudaMallocManaged`, no prefetch | 164.44 GB/s |
+| `cudaHostAllocMapped` | 247.57 GB/s |
+| Host registered + mapped | 164.57 GB/s |
+| `cuMemCreate(HOST_NUMA)` | 259.14 GB/s |
+| Pageable host direct | 164.76 GB/s |
+
+Managed no-prefetch therefore has the same low streaming bandwidth as managed with prefetch. Host Registered and Pageable Host on Spark also land at approximately 164 GB/s rather than reaching the Thor host-path results around 273 GB/s. This rules out managed prefetch as the cause and provides no evidence that the original low managed result was a timing error.
+
+The corresponding 8 MiB, N=64 GEMM results add an important qualification:
+
+| Allocation path | Spark |
+|---|---:|
+| `cudaMalloc` | 30.86 TFLOP/s |
+| Managed + prefetch / no prefetch | 31.12 / 30.89 TFLOP/s |
+| Host registered + mapped | 30.90 TFLOP/s |
+| Pageable host direct | 31.21 TFLOP/s |
+| `cudaHostAllocMapped` | 2.18 TFLOP/s |
+| `cuMemCreate(HOST_NUMA)` | 2.31 TFLOP/s |
+
+The Spark coherent paths are therefore not simply slow or uncached in every respect: they have low streaming-read bandwidth but retain excellent hot-weight Tensor Core performance. Mapped and HOST_NUMA show the opposite trade-off in this GEMM shape. This is consistent with a workload-dependent mapping/memory-path distinction, rather than a generic clock or timing problem. The experiment does not identify the exact microarchitectural bottleneck.
+
+Raw logs: `results/spark-device-info.log` and `results/spark-crosscheck-gemv-32mib.log`, `results/spark-crosscheck-gemv-128mib.log`, `results/spark-crosscheck-gemv-512mib.log`, and `results/spark-crosscheck-gemm-8mib-n64.log`.
+
+### Pure-read kernel and coherent-uncached control
+
+The XpuOS/libumsh-artifacts project provided a useful independent reference. Its patched-UVM host-mapping results separate aperture and cacheability: at 512 MiB, COH+cached reads were slower than COH+uncached, while COH+uncached approached NONCOH. Its experiment uses a different driver, external host mappings, and `cudaHostAllocWriteCombined`, so its absolute numbers are not treated as a stock-managed expectation.
+
+The same style of pure `uint4` grid-stride read kernel was implemented locally, with a 128 MiB device-memory L2 flush before every launch, one warmup, and three measured launches. Every mode produced checksum `0x31c031c00000000` for the same payload. Two complete runs gave:
+
+| Allocation path | Run 1 | Run 2 |
+|---|---:|---:|
+| `cudaMalloc` | 257.45 GB/s | 258.45 GB/s |
+| Direct + snoop, cached | 163.51 GB/s | 163.88 GB/s |
+| **Direct + snoop, uncached** | **257.15 GB/s** | **257.32 GB/s** |
+| Managed + prefetch | 163.22 GB/s | 163.48 GB/s |
+| Managed, no prefetch | 163.83 GB/s | 163.52 GB/s |
+| Mapped pinned | 250.80 GB/s | 241.54 GB/s |
+| Mapped pinned + write-combined | 271.01 GB/s | 269.60 GB/s |
+| Host registered + mapped | 165.10 GB/s | 167.24 GB/s |
+| HOST_NUMA | 270.19 GB/s | 269.77 GB/s |
+| Pageable host direct | 165.59 GB/s | 167.96 GB/s |
+
+The uncached direct variant used `attr=0x1a000200` and `attr2=0x8`: `GPU_CACHE_SNOOPABLE_ON` plus `GPU_CACHEABLE_NO`. It therefore reached approximately the same streaming bandwidth as ordinary device memory while the snoop+cached variant remained near 164 GB/s. This closely matches the direction and approximate read performance of the XpuOS COH+uncached control.
+
+Managed, registered, and pageable coherent paths remained near 164 GB/s with the pure-read kernel. Thus the original GEMV kernel is not the explanation for their lower bandwidth. The local mapped-WC result around 270 GB/s also demonstrates that host allocation flags can matter independently of the read kernel.
+
+The uncached+snoop variant passed the 100-round, 2 MiB persistent-kernel CPU→GPU→CPU test with zero mismatches, no discard, and no per-round CUDA synchronization. It also passed 20 two-host rounds of 2 MiB NIC RDMA WRITE → GPU verification → ordinary GPU stores → full remote RDMA READ verification, again with zero mismatches and no discard. The local Spark CPU submitted no WQEs and polled no CQs during steady-state receives. See `results/coherency-snoop-uncached.log`, `results/nic-bidir-snoop-uncached.log`, and `results/nic-bidir-snoop-uncached-server.log`.
+
+The intended trade-off is explicit: uncached+snoop may suit streaming or read-once data, while cached+snoop remains the relevant option for hot-cache reuse. The uncached variant is not expected to preserve the hot-weight advantage of cached mappings.
+
+Raw logs: `results/spark-pure-read-512mib.log` and `results/spark-pure-read-512mib-r2.log`.
+
+### Expert-cache pipeline
+
+The direct variants were also compared using the existing expert-cache-shaped workload: dual-PF RDMA fills one 8 MiB slot, followed by N=64 cuBLAS Tensor Core GEMM batches with 1, 8, or 32 reuses. Each configuration used 30 timed rounds and passed full-output verification. Default direct used L2 discard; cached+snoop and uncached+snoop skipped it.
+
+Two complete runs produced the following GEMM throughput:
+
+| Reuse | Default direct + discard | Cached+snoop, no discard | Uncached+snoop, no discard |
+|---:|---:|---:|---:|
+| 1 | 11.88 / 12.18 TFLOP/s | 11.85 / 11.98 TFLOP/s | 6.94 / 6.93 TFLOP/s |
+| 8 | 26.20 / 25.39 TFLOP/s | 26.09 / 26.44 TFLOP/s | 7.27 / 7.17 TFLOP/s |
+| 32 | 30.33 / 29.96 TFLOP/s | 30.41 / 30.01 TFLOP/s | 7.53 / 7.36 TFLOP/s |
+
+Cached+snoop therefore preserves ordinary device-direct hot-weight performance within normal variation. Uncached+snoop falls to approximately the mapped/HOST_NUMA path, confirming that it sacrifices the expert-cache benefit.
+
+The default discard stage cost approximately 0.0075 ms. RDMA fill time varied between approximately 0.42 and 0.68 ms across both variants and runs; end-to-end totals were dominated by that variation and are not used to claim a systematic transport advantage for either mode. At reuse=32, for example, total time ranged from 1.006 to 1.245 ms for default direct, 0.997 to 1.191 ms for cached+snoop, and 2.843 to 2.932 ms for uncached+snoop.
+
+For a hot expert cache, cached+snoop is therefore the relevant coherent option when transparent CPU/NIC access is required. Uncached+snoop is better suited to streaming/read-once data. Default noncoherent direct plus discard remains the simplest high-performance one-way fill path.
+
+Raw logs are `results/expert-default-r*.log`, `results/expert-snoop-r*.log`, and `results/expert-uncached-r*.log`, including the `-r2` repetitions.
+
+The same single-slot pipeline was also run with N=1 as a small-query control:
+
+| Reuse | Default direct + discard | Cached+snoop, no discard | Uncached+snoop, no discard |
+|---:|---:|---:|---:|
+| 1 | 0.144 / 0.136 TFLOP/s | 0.196 / 0.195 TFLOP/s | 0.126 / 0.125 TFLOP/s |
+| 8 | 0.501 / 0.464 TFLOP/s | 0.521 / 0.469 TFLOP/s | 0.129 / 0.131 TFLOP/s |
+| 32 | 0.609 / 0.621 TFLOP/s | 0.551 / 0.633 TFLOP/s | 0.130 / 0.130 TFLOP/s |
+
+N=1 therefore does not, by itself, reveal a systematic cached+snoop penalty. However, this remains one fixed 8 MiB slot with immediate repeated access. It does not model multiple cache slots, a total working set larger than L2, interleaved hot/cold expert accesses, L2 eviction by other layers, or a production quantized projection kernel. Those factors must be included before applying the result to a complete decode workload. The N=1 logs are `results/expert-n1-*.log`.
+
+External references:
+
+- [XpuOS GPU bandwidth experiment](https://github.com/XpuOS/libumsh-artifacts/blob/main/examples/benchmarks/cuda/gpu_bandwidth_ext/README.md)
+- [XpuOS result summary](https://raw.githubusercontent.com/XpuOS/libumsh-artifacts/main/examples/benchmarks/cuda/gpu_bandwidth_ext/results/final_summary_20260330.md)
+- [XDA DGX Spark/RTX Spark measurements](https://www.xda-developers.com/nvidia-rtx-spark-laptops-same-chip-dgx-spark-faster-memory-features/) reporting 163.4 GB/s managed and 168.3 GB/s ordinary-memory GPU reads on DGX Spark.
+- [Placement-controlled Grace-Blackwell microbenchmarks](https://arxiv.org/html/2610.20354v1), whose GB10 validation reports managed bandwidth below its explicit-allocation baseline.
 
 ## RM state and the meaning of `NV_MEMORY_UNCACHED`
 
@@ -167,4 +311,4 @@ Raw results:
 - Managed-memory evidence covers the tested UVM block after GPU prefetch. It does not describe every managed placement, migration, external mapping, or CUDA mode.
 - Managed allocation does not by itself make the buffer registrable through the custom dma-buf path or make standard `nvidia-peermem` work.
 - Root and loadable-module support were required for the experiments. No system NVIDIA driver or hardware register was modified.
-- The experimental implementation is intentionally not retained in the project; this report and the raw logs preserve the findings.
+- The experimental allocation controls are available as `FORCE_SNOOP=1` and `FORCE_UNCACHED=1`; the latter also enables snoop. They are disabled by default. See `src/capture.c` and `src/discard_l2.c`.

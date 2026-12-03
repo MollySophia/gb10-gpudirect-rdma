@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 CUresult gb10_discard_l2(CUdeviceptr pointer, size_t size);
+int gpudirect_snoop_enabled(void);
 
 static int modify_qp(struct ibv_qp *qp, uint32_t remote_qp,
                      const union ibv_gid *gid, int gid_index)
@@ -186,7 +187,10 @@ int rdma_selftest(struct ibv_context *context, struct ibv_pd *pd,
             CU_FLUSH_GPU_DIRECT_RDMA_WRITES_TO_OWNER);
         printf("cuFlushGPUDirectRDMAWrites: %d\n", flush_rc);
         flush_rc = gb10_discard_l2(gpu_ptr, size);
-        printf("discard.global.L2: %d\n", flush_rc);
+        if (gpudirect_snoop_enabled())
+            printf("discard.global.L2: skipped (snoop)\n");
+        else
+            printf("discard.global.L2: %d\n", flush_rc);
         if (flush_rc != CUDA_SUCCESS)
             goto out;
     }

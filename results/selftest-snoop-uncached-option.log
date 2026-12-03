@@ -1,0 +1,23 @@
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c00008c
+cuInit: 0
+cuDeviceGet: 0
+cuCtxCreate: 0
+cuMemAlloc: rc=0 ptr=0x32ee00000 client=0xc1d00ba8 memory=0x5c00008c
+cuMemsetD32: 0
+GB10_IOC_MAP: rc=0 errno=0 dma_fd=33 stage=0 rm_status=0
+CPU mmap before L2 synchronization: first=0x5a (GPU memset was 0x5a)
+device=rocep1s0f0 ibv_reg_dmabuf_mr=success errno=0
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: skipped (snoop)
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+device=roceP2p1s0f0 ibv_reg_dmabuf_mr=success errno=0
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: skipped (snoop)
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+CPU direct read: 2097152 bytes verified
+CPU direct write (snoop, no discard) + CUDA readback: 2097152 bytes verified

@@ -19,6 +19,7 @@ void gpudirect_get_alloc(uint32_t *client, uint32_t *memory);
 int rdma_selftest(struct ibv_context *context, struct ibv_pd *pd,
                   struct ibv_mr *gpu_mr, CUdeviceptr gpu_ptr, size_t size);
 CUresult gb10_discard_l2(CUdeviceptr pointer, size_t size);
+int gpudirect_snoop_enabled(void);
 
 static int run_device(const char *name, CUdeviceptr pointer, size_t size, int dma_fd)
 {
@@ -100,8 +101,8 @@ static int verify_cpu(unsigned char *cpu, CUdeviceptr pointer, size_t size)
             }
         }
         if (i == size)
-            printf("CPU direct write + L2 discard + CUDA readback: %zu bytes verified\n",
-                   size);
+            printf("CPU direct write (%s) + CUDA readback: %zu bytes verified\n",
+                   gpudirect_snoop_enabled() ? "snoop, no discard" : "L2 discard", size);
     }
     free(verify);
     return rc;
