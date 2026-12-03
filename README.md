@@ -14,13 +14,6 @@ Remote expert store → RDMA fills a cold cache slot → many hot expert reads
 
 The NIC fills new data in one step, with no CPU staging, while inference retains device-cache performance. The same principle applies to shared-prefix KV blocks and hot adapters. It does not imply a benefit for read-once data: mapped host memory is often as good as, or better than, device-direct for TP activations.
 
-Selected measurements on this machine:
-
-- An 8 MiB, N=64 Tensor Core GEMM reaches **30.95 TFLOP/s** with device-direct versus **2.57 TFLOP/s** with HOST_NUMA.
-- An 8 MiB single-query KV attention call is **2.65× faster** with device-direct than mapped host.
-- Dual-PF RDMA→GEMV reaches **18.48 GB/s**, versus **9.66 GB/s** with one PF.
-- A push-mode experiment demonstrates **zero local CPU WQE submissions and CQ polls** during steady-state receives.
-
 This is a small research project for DGX Spark / GB10. It contains an unloadable kernel probe, CPU dma-buf mappings, dual-PCIe-function RDMA tests, and standalone FP16 GEMV, cuBLAS GEMM, TP-shaped, and shared-prefix KV-cache benchmarks.
 
 The project investigates three questions:

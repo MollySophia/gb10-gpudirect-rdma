@@ -14,13 +14,6 @@
 
 NIC 一步填入新数据，不需要 CPU staging；推理则继续使用高效的设备缓存路径。同样的原则也适用于共享 prefix KV 和热 adapter。对于只读一次的数据则未必有优势，例如 TP activation 往往使用 mapped host 已经很好，甚至更快。
 
-本机的代表性结果：
-
-- 8 MiB、N=64 的 Tensor Core GEMM：device-direct 为 **30.95 TFLOP/s**，HOST_NUMA 为 **2.57 TFLOP/s**。
-- 8 MiB、单 query 的 KV attention：device-direct 比 mapped host 快 **2.65 倍**。
-- 双 PF RDMA→GEMV 达到 **18.48 GB/s**，单 PF 为 **9.66 GB/s**。
-- push 实验证明稳态接收过程中本地 CPU 的 WQE 提交和 CQ 轮询均为零。
-
 这是一个面向 DGX Spark / GB10 的小型研究项目。它包含一个可卸载的内核探针、CPU/dma-buf 映射、双 PCIe function RDMA 测试，以及一个独立的高性能 FP16 GEMV benchmark。
 
 项目回答三个问题：
