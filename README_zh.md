@@ -283,6 +283,18 @@ N=128 时 direct 比 staging 时间低约 11%，N=512 时低约 13%；activation
 
 N=1 时 RDMA 本身只有约 7.6 µs，大部分时间是 GEMM、同步和 reduce，双 PF 无法把小消息延迟变成带宽优势。这符合 decode 与 prefill 的区别。
 
+### 为什么 device-direct 在这个 TP 工况中不占优
+
+优势很小甚至为负，与这种工作负载的性质一致，并不代表 DMA 路径失败：
+
+1. **所有接收路径使用相同的 NIC 和 QP 机制。** device-direct 不会天然降低网络延迟。例如 N=512 时，RDMA 本身约 0.665 ms，而完整一轮只有 0.744–0.890 ms，网络是所有变体的主要开销。
+2. **Activation 只读一次。** 没有热权重或 KV cache 的反复利用，设备内存路径的主要优势无从发挥。这与 expert-cache 和 KV 测试形成鲜明对比。
+3. **Mapped host 和 HOST_NUMA 本来就能零拷贝。** device-direct 的复制消除优势主要相对于 host staging 成立；mapped 不需要额外的设备发布步骤。
+4. **Direct 需要 discard 和同步。** 当前原型在 reduce 前执行 L2 discard 和主机可见同步，没有把 discard 融合进消费者，也没有重叠多个接收 buffer。publish 区间还可能包含等待本地 GEMM 的时间，因此不能直接解释为纯 discard 开销。
+5. **小 decode 消息受延迟限制。** N=1 时 activation 只有 16 KiB，RDMA 约 7.6 µs；cuBLAS、reduce、launch 和同步占主要部分。双 PF 不会把这种延迟问题变成带宽优势。
+
+剩余的小幅差异也可能受到 cuBLAS 算法选择和 GPU 时钟影响，目前没有通过 profiler 计数器做硬件归因。因此稳妥的经验结论是：**对于测试中的只读一次 TP activation，mapped host 最合适；device-direct 的主要价值仍然是热点且被反复消费的数据。**
+
 所有模式都通过 CPU 采样校验和完整输出逐位比较。原始结果见 `results/tp-n1.log`、`results/tp-n16.log`、`results/tp-n128.log`、`results/tp-n512.log`。
 
 **边界：这是 TP-shaped 通信微基准，不是完整分布式 TP 引擎。** 当前远端 EPYC 只生成并持有确定性的 FP32 partial，不执行远端 GPU GEMM；Spark 端执行真实 cuBLAS 和 reduce。结果用于评估本地计算、activation 传输和内存接收路径，不代表完整模型多机 TPS。

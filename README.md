@@ -283,6 +283,18 @@ At N=128 and N=512, direct reduces elapsed time by approximately 11% and 13% com
 
 At N=1, RDMA itself takes only about 7.6 µs. GEMM, synchronization, and reduction dominate, so dual PFs cannot turn small-message latency into a bandwidth advantage. This is consistent with the difference between decode and prefill.
 
+### Why device-direct does not win this TP workload
+
+The small or negative advantage is consistent with the workload rather than a failure of the DMA path:
+
+1. **All receive paths use the same NIC and QP mechanism.** Device-direct does not inherently reduce wire latency. At N=512, for example, RDMA takes approximately 0.665 ms while the complete round takes only 0.744–0.890 ms, so the network dominates every variant.
+2. **The activation is read once.** There is no repeated hot-weight or KV-cache reuse for device memory to exploit. This removes the main benefit demonstrated by the expert-cache and KV benchmarks.
+3. **Mapped host and HOST_NUMA are already zero-copy.** Device-direct only has an obvious copy-elimination advantage over host staging. Mapped memory does not need the additional device publication step.
+4. **Device-direct pays for discard and synchronization.** The prototype performs L2 discard and host-visible synchronization before reduction, without fusing discard into the consumer or overlapping multiple receive buffers. Its publish interval can also include waiting for the local GEMM, so it must not be interpreted as pure discard cost.
+5. **Small decode messages are latency-bound.** At N=1, the activation is only 16 KiB and RDMA takes about 7.6 µs; cuBLAS, reduction, launches, and synchronization dominate. Using two PFs cannot turn this into a bandwidth problem.
+
+The small remaining differences can also be affected by cuBLAS algorithm selection and GPU clocks. We have not attributed them to hardware using profiler counters. The safe conclusion is therefore empirical: **mapped host is the best of these paths for the tested read-once TP activations, while device-direct remains useful for hot, repeatedly consumed data.**
+
 Every mode passes CPU sample checks and bitwise full-output comparisons. Raw results are in `results/tp-n1.log`, `results/tp-n16.log`, `results/tp-n128.log`, and `results/tp-n512.log`.
 
 **Scope: this is a TP-shaped communication microbenchmark, not a complete distributed TP engine.** The remote EPYC generates and holds deterministic FP32 partials but does not execute a remote GPU GEMM. The Spark performs real cuBLAS GEMM and reduction. The results evaluate local compute, activation transport, and receive paths, not full-model multi-node TPS.
