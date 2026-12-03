@@ -1,0 +1,13 @@
+GB10_IOC_MAP: Input/output error
+stage=7 RM status=0x57 client=0xc1d00581 memory=0x5c000096
+device dma-buf export failed
+mode,rows,columns,vectors,weight_bytes,gemm_ms,gemm_TFLOP_s
+device,1024,4096,16,8388608,0.014573,9.210
+managed,1024,4096,16,8388608,0.014086,9.528
+mapped,1024,4096,16,8388608,0.121402,1.106
+host-numa,1024,4096,16,8388608,0.121946,1.101
+Collecting data...
+Generating '/tmp/nsys-report-22f3.qdstrm'
+[1/1] [0%                          ] gb10-cublas-profile.nsys-rep[1/1] [0%                          ] gb10-cublas-profile.nsys-rep[1/1] [10%                         ] gb10-cublas-profile.nsys-rep[1/1] [=========44%                ] gb10-cublas-profile.nsys-rep[1/1] [===============65%          ] gb10-cublas-profile.nsys-rep[1/1] [=====================87%    ] gb10-cublas-profile.nsys-rep[1/1] [=====================88%    ] gb10-cublas-profile.nsys-rep[1/1] [=====================89%    ] gb10-cublas-profile.nsys-rep[1/1] [======================92%   ] gb10-cublas-profile.nsys-rep[1/1] [========================98% ] gb10-cublas-profile.nsys-rep[1/1] [========================100%] gb10-cublas-profile.nsys-rep[1/1] [========================100%] gb10-cublas-profile.nsys-rep
+Generated:
+	/tmp/gb10-cublas-profile.nsys-rep

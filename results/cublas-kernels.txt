@@ -1,0 +1,8 @@
+Generating SQLite file /tmp/gb10-cublas-profile.sqlite from /tmp/gb10-cublas-profile.nsys-rep
+Processing [/tmp/gb10-cublas-profile.sqlite] with [/opt/nvidia/nsight-systems/2025.3.2/host-linux-armv8/reports/cuda_gpu_kern_sum.py]...
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                           Name
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ------------------------------------------------------
+    100.0          2852576         40   71314.4  117024.0     12384    128224      55098.7  nvjet_sm121_hss_mma_16x32x64_16_16x16x64_tmaAB_bz_NNNN

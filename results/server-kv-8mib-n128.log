@@ -1,0 +1,2 @@
+Waiting for RDMA client on TCP port 18515, matrix rows=4096 N=4096
+RDMA server ready: paths=2 bytes=8388608

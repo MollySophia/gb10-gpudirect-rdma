@@ -1,0 +1,7 @@
+RDMA client ready: paths=2 bytes=33554432
+pipeline_mode,paths,iterations,rdma_ms,publish_ms,gemv_ms,total_ms,total_GB_s
+pipeline,device-staging,paths,2,iterations,30,rdma_ms,1.791551,publish_ms,0.570314,gemv_ms,0.106463,total_ms,2.468313,total_GB_s,13.594
+pipeline,managed-staging,paths,2,iterations,30,rdma_ms,1.791296,publish_ms,0.288637,gemv_ms,0.225758,total_ms,2.306155,total_GB_s,14.550
+pipeline,mapped,paths,2,iterations,30,rdma_ms,1.791280,publish_ms,0.000032,gemv_ms,0.149678,total_ms,1.941070,total_GB_s,17.287
+pipeline,host-numa,paths,2,iterations,30,rdma_ms,1.791296,publish_ms,0.000032,gemv_ms,0.137615,total_ms,1.928942,total_GB_s,17.395
+pipeline,device-direct,paths,2,iterations,30,rdma_ms,1.662033,publish_ms,0.015952,gemv_ms,0.137615,total_ms,1.815696,total_GB_s,18.480

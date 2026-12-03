@@ -1,0 +1,8 @@
+RDMA client ready: paths=2 bytes=67108864
+RM allocation class=0x3e object=0x5c00008c
+kv_mode,paths,sequence,heads,dimension,N,kv_bytes,rdma_ms,publish_ms,attention_ms,attention_TFLOP_s
+kv,device-direct,paths,2,sequence,32768,heads,8,dimension,64,N,16,kv_bytes,67108864,rdma_ms,3.320055,publish_ms,0.025296,attention_ms,0.672163,attention_TFLOP_s,1.597
+kv,device,paths,0,sequence,32768,heads,8,dimension,64,N,16,kv_bytes,67108864,rdma_ms,0.000000,publish_ms,0.000000,attention_ms,0.648658,attention_TFLOP_s,1.655
+kv,device-staging,paths,2,sequence,32768,heads,8,dimension,64,N,16,kv_bytes,67108864,rdma_ms,3.576726,publish_ms,1.134573,attention_ms,0.671178,attention_TFLOP_s,1.600
+kv,mapped,paths,2,sequence,32768,heads,8,dimension,64,N,16,kv_bytes,67108864,rdma_ms,3.576629,publish_ms,0.000016,attention_ms,0.697508,attention_TFLOP_s,1.539
+kv,host-numa,paths,2,sequence,32768,heads,8,dimension,64,N,16,kv_bytes,67108864,rdma_ms,3.576213,publish_ms,0.000032,attention_ms,0.673643,attention_TFLOP_s,1.594
