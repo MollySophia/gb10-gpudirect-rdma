@@ -1,0 +1,6 @@
+rank=1 iter=0 index=1 actual=0.250000 expected=0.500000
+rank=1 iter=0 index=2 actual=0.500000 expected=1.000000
+rank=1 iter=0 index=3 actual=0.750000 expected=1.500000
+
+[2026-12-04 08:44:41] archlinux-epyc:1302146:1302146 [0] misc/ibvwrap.cc:405 (wrap_ibv_query_port_speed) NCCL WARN Call to ibv_query_port_speed failed with error Operation not supported errno 95
+nccl_loop,rank,1,rc,0,cuda_rc,0,mismatches,130561

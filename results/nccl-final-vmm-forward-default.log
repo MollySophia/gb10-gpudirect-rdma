@@ -1,0 +1,12 @@
+RM allocation class=0x3e object=0x5c0000f6
+RM allocation class=0x3e object=0x5c0000f8
+RM allocation class=0x3e object=0x5c0000fa
+RM allocation class=0x3e object=0x5c0000fc
+RM allocation class=0x3e object=0x5c0000fe
+RM allocation class=0x3e object=0x5c000100
+RM allocation class=0x3e object=0x5c000102
+RM allocation class=0x3e object=0x5c000104
+RM allocation class=0x3e object=0x5c000106
+RM allocation class=0x3e object=0x5c000108
+RM allocation class=0x3e object=0x5c00010a
+nccl_loop,rank,0,rc,0,cuda_rc,0,mismatches,0

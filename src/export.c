@@ -10,11 +10,14 @@
 
 void gpudirect_get_alloc(uint32_t *client, uint32_t *memory);
 
-int gb10_map_device(CUdeviceptr pointer, size_t size)
+int gb10_map_device_with_handles(CUdeviceptr pointer, size_t size,
+                                 uint32_t client, uint32_t memory)
 {
     struct gb10_map_request request = {
         .gpu_va = pointer,
         .length = size,
+        .client = client,
+        .memory = memory,
         .bus = 1,
         .dma_fd = -1,
     };
@@ -24,7 +27,6 @@ int gb10_map_device(CUdeviceptr pointer, size_t size)
         perror("open /dev/gb10_p2p");
         return -1;
     }
-    gpudirect_get_alloc(&request.client, &request.memory);
     if (ioctl(fd, GB10_IOC_MAP, &request)) {
         perror("GB10_IOC_MAP");
         fprintf(stderr, "stage=%u RM status=%#x client=%#x memory=%#x\n",
@@ -34,4 +36,13 @@ int gb10_map_device(CUdeviceptr pointer, size_t size)
     }
     close(fd);
     return request.dma_fd;
+}
+
+int gb10_map_device(CUdeviceptr pointer, size_t size)
+{
+    uint32_t client;
+    uint32_t memory;
+
+    gpudirect_get_alloc(&client, &memory);
+    return gb10_map_device_with_handles(pointer, size, client, memory);
 }

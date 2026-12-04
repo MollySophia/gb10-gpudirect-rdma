@@ -1,0 +1,61 @@
+dgx-spark:2250962:2250962 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+dgx-spark:2250962:2250962 [0] NCCL INFO NCCL_SOCKET_IFNAME set to enP7s7
+dgx-spark:2250962:2250962 [0] NCCL INFO cudaDriverVersion 13000
+dgx-spark:2250962:2250962 [0] NCCL INFO NCCL version 2.32.7+cuda13.0
+dgx-spark:2250962:2250962 [0] NCCL INFO NCCL git version master 351f33f-dirty
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+dgx-spark:2250962:2250962 [0] NCCL INFO dlvsym failed on mlx5dv_get_data_direct_sysfs_path - /lib/aarch64-linux-gnu/libmlx5.so: undefined symbol: mlx5dv_get_data_direct_sysfs_path, version MLX5_1.25 version MLX5_1.25
+dgx-spark:2250962:2250962 [0] NCCL INFO dlvsym failed on mlx5dv_reg_dmabuf_mr - /lib/aarch64-linux-gnu/libmlx5.so: undefined symbol: mlx5dv_reg_dmabuf_mr, version MLX5_1.25 version MLX5_1.25
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/IB: [0] rocep1s0f0:uverbs0:1/RoCE provider=Mlx5 speed=200000 context=0xb0aec238ead0 pciPath=/sys/devices/pci0000:00/0000:00:00.0/0000:01:00.0 ar=0 oooRqSize=0
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/IB: [2] roceP2p1s0f0:uverbs2:1/RoCE provider=Mlx5 speed=200000 context=0xb0aec23d01d0 pciPath=/sys/devices/pci0002:00/0002:00:00.0/0002:01:00.0 ar=0 oooRqSize=0
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/IB : Made virtual device [0] name=rocep1s0f0 speed=200000 ndevs=1 rail=-1 plane=-1
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/IB : Made virtual device [1] name=roceP2p1s0f0 speed=200000 ndevs=1 rail=-1 plane=-1
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/IB : Using [0]rocep1s0f0:1/RoCE [1]roceP2p1s0f0:1/RoCE [RO]; OOB enP7s7:192.168.30.161<0>
+dgx-spark:2250962:2250962 [0] NCCL INFO Initialized NET plugin IB
+dgx-spark:2250962:2250962 [0] NCCL INFO Assigned NET plugin IB to comm
+dgx-spark:2250962:2250962 [0] NCCL INFO RMA/Plugin: Could not find: libnccl-rma.so
+dgx-spark:2250962:2250962 [0] NCCL INFO RMA/Plugin: Initialized plugin 
+dgx-spark:2250962:2250962 [0] NCCL INFO RMA/Plugin: Assigned plugin RMA_IB_PROXY to comm
+dgx-spark:2250962:2250962 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+dgx-spark:2250962:2250962 [0] NCCL INFO Using network IB
+dgx-spark:2250962:2250962 [0] NCCL INFO Loaded NVML from libnvidia-ml.so.1
+dgx-spark:2250962:2250962 [0] NCCL INFO [Rank 0] ncclCommInitRank comm 0xb0aebe0d6d60 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId f01000 commId 0x40073f991113b7d - Init START
+dgx-spark:2250962:2250962 [0] NCCL INFO RAS client listening socket at 127.0.0.1<28028>
+
+[2026-12-04 02:16:20] dgx-spark:2250962:2250962 [0] init.cc:1368 (initTransportsRank) NCCL ATTN Mismatched NCCL git versions detected: rank 0 fingerprint 0x74ee741e, rank 1 fingerprint 0x62470158
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/GIN_IB_GDAKI : GPU Direct RDMA Enabled for HCA 0 'rocep1s0f0'
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/GIN_IB_GDAKI : GPU Direct RDMA Enabled for HCA 1 'roceP2p1s0f0'
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Enabled for HCA 0 'rocep1s0f0'
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Enabled for HCA 1 'roceP2p1s0f0'
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/IB : GPU Direct RDMA Enabled for HCA 0 'rocep1s0f0'
+dgx-spark:2250962:2250962 [0] NCCL INFO NET/IB : GPU Direct RDMA Enabled for HCA 1 'roceP2p1s0f0'
+dgx-spark:2250962:2250962 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is empty, ignoring. (GPU affinity =  ; CPU affinity = 0-19).
+dgx-spark:2250962:2250962 [0] NCCL INFO Rank 0: 2 Net devices
+dgx-spark:2250962:2250962 [0] NCCL INFO Rank 0: 0 CollNet devices
+dgx-spark:2250962:2250962 [0] NCCL INFO Local Net device counts across ranks: min 2 max 2
+dgx-spark:2250962:2250962 [0] NCCL INFO Local CollNet device counts across ranks: min 0 max 0
+dgx-spark:2250962:2250962 [0] NCCL INFO comm 0xb0aebe0d6d60 rank 0 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+dgx-spark:2250962:2250962 [0] NCCL INFO Channel 00/02 : 0 1
+dgx-spark:2250962:2250962 [0] NCCL INFO Channel 01/02 : 0 1
+dgx-spark:2250962:2250962 [0] NCCL INFO Trees [0] 1/-1/-1->0->-1 [1] -1/-1/-1->0->1
+dgx-spark:2250962:2250962 [0] NCCL INFO P2P Chunksize set to 131072
+dgx-spark:2250962:2250962 [0] NCCL INFO Simple Buffer Size set to 4194304
+dgx-spark:2250962:2250962 [0] NCCL INFO Tuning P2P operations with maxP2pPeers = 2
+dgx-spark:2250962:2250962 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+dgx-spark:2250962:2250962 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 0 isAllCudaP2p 1
+dgx-spark:2250962:2251038 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 17
+dgx-spark:2250962:2251037 [0] NCCL INFO [Proxy Service] Device 0 CPU core 2
+dgx-spark:2250962:2251037 [0] NCCL INFO proxy listening socket at 192.168.30.161<45599>
+dgx-spark:2250962:2250962 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+dgx-spark:2250962:2250962 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+dgx-spark:2250962:2250962 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 1 p2p channels per peer
+dgx-spark:2250962:2250962 [0] NCCL INFO Rank 0 RMA strides: baseStride 0 userCtxStride 1 defaultUserStride 1 networkRmaSupport 0 (crossNic 1 contiguousRanksPerHost 1 numRmaCtx 1)
+dgx-spark:2250962:2250962 [0] NCCL INFO symmetricSupport 0, cuMemEnable 1, globalGinSupport 0, cuMemGdrSupport 0, contiguousRanksPerHost 1, crossNicSupport 1
+dgx-spark:2250962:2250962 [0] NCCL INFO CC Off, workFifoBytes 1048576
+dgx-spark:2250962:2250962 [0] NCCL INFO ncclCommInitRank comm 0xb0aebe0d6d60 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId f01000 commId 0x40073f991113b7d - Init COMPLETE
+dgx-spark:2250962:2250962 [0] NCCL INFO Init timings - ncclCommInitRank: rank 0 nranks 2 total 0.22 (kernels 0.14, alloc 0.06, bootstrap 0.00, allgathers 0.00, topo 0.01, graphs 0.00, connections 0.00, rest 0.00)
+dgx-spark:2250962:2250962 [0] NCCL INFO Channel 01/1 : 1[0] -> 0[0] [receive] via NET/IB/1/GDRDMA/Shared/flush=None
+dgx-spark:2250962:2251039 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 2
+dgx-spark:2250962:2251037 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the recv communicator (comm=0xeeec1000e000)
+dgx-spark:2250962:2251037 [0] NCCL INFO NET/IB: ncclIbRecvCommInit: Receive work requests will be posted on-demand
+dgx-spark:2250962:2251037 [0] NCCL INFO NET/IB: ncclIbReceiverQpsCreateToRts: QP created: port=1 dev=1 devName=roceP2p1s0f0 ndevs=2 nmdevs=2 qp_num=577 pkey=0 pd=0xeeec1000d6c0 oooRq=0

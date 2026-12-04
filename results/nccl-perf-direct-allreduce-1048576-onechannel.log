@@ -1,0 +1,23 @@
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000f6
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000f8
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000fa
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000fc
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000fe
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000100
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000102
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000104
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000106
+rank=0 iter=0 index=1 actual=0.250000 expected=0.500000
+rank=0 iter=0 index=2 actual=0.500000 expected=1.000000
+rank=0 iter=0 index=3 actual=0.750000 expected=1.500000
+NCCL version 2.32.7+cuda13.0
+nccl_loop,rank,0,rc,0,cuda_rc,0,mismatches,261123

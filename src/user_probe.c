@@ -13,6 +13,7 @@
 #include <unistd.h>
 
 #include "gb10_uapi.h"
+#include "standard_reg.h"
 
 void gpudirect_capture_alloc(int enabled);
 void gpudirect_get_alloc(uint32_t *client, uint32_t *memory);
@@ -28,6 +29,7 @@ static int run_device(const char *name, CUdeviceptr pointer, size_t size, int dm
     struct ibv_pd *pd = NULL;
     struct ibv_mr *mr = NULL;
     int rc = -1;
+    (void)dma_fd;
 
     if (!devices)
         return -1;
@@ -45,10 +47,10 @@ static int run_device(const char *name, CUdeviceptr pointer, size_t size, int dm
     if (!pd)
         goto out;
     errno = 0;
-    mr = ibv_reg_dmabuf_mr(pd, 0, size, pointer, dma_fd,
-                           IBV_ACCESS_LOCAL_WRITE | IBV_ACCESS_REMOTE_READ |
-                           IBV_ACCESS_REMOTE_WRITE);
-    printf("device=%s ibv_reg_dmabuf_mr=%s errno=%d\n", name,
+    mr = ibv_reg_mr(pd, (void *)pointer, size,
+                    IBV_ACCESS_LOCAL_WRITE | IBV_ACCESS_REMOTE_READ |
+                    IBV_ACCESS_REMOTE_WRITE);
+    printf("device=%s ibv_reg_mr=%s errno=%d\n", name,
            mr ? "success" : "failed", errno);
     if (mr)
         rc = rdma_selftest(context, pd, mr, pointer, size);
@@ -144,15 +146,11 @@ int main(int argc, char **argv)
     printf("cuMemsetD32: %d\n", rc);
     req.gpu_va = ptr;
 
-    int fd = open("/dev/gb10_p2p", O_RDWR);
-    if (fd < 0) {
-        perror("open /dev/gb10_p2p");
-        return 1;
-    }
-    errno = 0;
-    rc = ioctl(fd, GB10_IOC_MAP, &req);
-    printf("GB10_IOC_MAP: rc=%d errno=%d dma_fd=%d stage=%u rm_status=%#x\n",
-           rc, errno, req.dma_fd, req.stage, req.rm_status);
+    rc = gb10_verbs_track(ptr, size, req.client, req.memory);
+    if (!rc)
+        rc = cuMemGetHandleForAddressRange(&req.dma_fd, ptr, size,
+                                           CU_MEM_RANGE_HANDLE_TYPE_DMA_BUF_FD, 0);
+    printf("cuMemGetHandleForAddressRange: rc=%d dma_fd=%d\n", rc, req.dma_fd);
 
     if (!rc && req.dma_fd >= 0) {
         unsigned char *cpu = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED,
@@ -172,9 +170,9 @@ int main(int argc, char **argv)
             rc = verify_cpu(cpu, ptr, size);
         if (cpu)
             munmap(cpu, size);
+        gb10_verbs_unregister(ptr);
         close(req.dma_fd);
     }
-    close(fd);
     cuMemFree(ptr);
     cuCtxDestroy(ctx);
     return rc ? 1 : 0;

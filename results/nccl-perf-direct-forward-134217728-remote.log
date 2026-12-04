@@ -1,0 +1,3 @@
+
+[2026-12-04 08:13:16] archlinux-epyc:1260064:1260064 [0] misc/ibvwrap.cc:405 (wrap_ibv_query_port_speed) NCCL WARN Call to ibv_query_port_speed failed with error Operation not supported errno 95
+nccl_bench,rank,1,rc,0,cuda_rc,0,bytes,134217728,iters,50,ms,698.476562,GBps,9.607891

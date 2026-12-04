@@ -1,0 +1,30 @@
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000f6
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000f8
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000fa
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000fc
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c0000fe
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000100
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000102
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000104
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000106
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000108
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c00010a
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c00010c
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c00010e
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c000112
+NCCL version 2.32.7+cuda13.0
+nccl_loop,rank,0,rc,0,cuda_rc,0,mismatches,0

@@ -1,0 +1,13 @@
+RM allocation class=0x3e object=0x5c00008c
+RM allocation class=0x3e object=0x5c00008e
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: 0
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: 0
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+multi_export,buffers,2,result,PASS

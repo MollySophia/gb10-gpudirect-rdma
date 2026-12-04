@@ -304,6 +304,82 @@ Raw results:
 - `results/cublas-8mib-n64-snoop.log`
 - Corresponding non-snoop baselines in `results/gemv.log`, `results/gemv-512mib.log`, and `results/cublas-sweep.log`
 
+## Standard GPUDirect integration
+
+Legacy `nvidia-peermem` is not a usable integration path on this inbox kernel: the required `ib_register_peer_memory_client` and `ib_unregister_peer_memory_client` interfaces are absent, so the supplied NVIDIA module builds only as a stub.
+
+The modern NCCL path instead uses `cuMemGetHandleForAddressRange` to obtain a dma-buf FD and then calls the IB transport's `regMrDmaBuf`, which reaches `ibv_reg_dmabuf_mr`. The custom GB10 exporter fits this architecture without reviving peermem.
+
+### Allocation registry and standard entry points
+
+`src/standard_reg.cpp` maintains multiple tracked allocations and supports concurrent dma-buf exports. Tracked buffers can be exported on demand through a compatible `cuMemGetHandleForAddressRange`; standard `ibv_reg_mr` registrations for those ranges become `ibv_reg_dmabuf_mr`. Returned FDs are duplicated so NCCL can close its handle without invalidating later MR registrations. Untracked addresses use the original verbs implementation.
+
+The selftest exercises the standard CUDA and verbs calls on both CX-7 functions, including two simultaneously exported allocations, in default and uncached+snoop modes. Ordinary host MR registration is exercised in the same test. Raw logs include:
+
+- `results/selftest-standard-verbs.log` and `results/selftest-standard-verbs-uncached.log`
+- `results/multi-export.log` and `results/multi-export-uncached.log`
+
+The RM interposer is available separately as `build/libgb10_interpose.so`. It must be preloaded so libcuda and the adapter share one copy of the capture state. Capture is thread-local and records the memory allocation's own `p->root` client. This fixed an NCCL proxy-thread failure in which an unrelated client caused `rm_dma_buf_dup_mem_handle` to return `NV_ERR_OBJECT_NOT_FOUND (0x57)`.
+
+### NCCL 2.32.7 experiment
+
+`nccl/0001-gb10-dmabuf-adapter.patch` applies to NCCL commit `351f33fd087e0c4d0cfb99f1c61dc13da7996c28`. When `GB10_NCCL=1`, it overrides the unsupported capability reports, redirects the CUDA dma-buf callback, and tracks public and internal NCCL allocations. Both the default VMM path and the legacy CUDA allocator path were exercised during development. The final test uses the default VMM path and `src/nccl_loop.cu`.
+
+The two-host setup consists of the Spark and an x86 RTX 4060 Ti host. The x86 rank uses host staging; only the Spark rank uses the custom dma-buf exporter. Its logs show `NET/IB/.../GDRDMA`, and the module log confirms exported NCCL internal and user buffers. The x86 host's fixed 8 MiB memlock limit was raised for the test process because the internal pinned buffers exceeded it.
+
+Each rank used 32 rounds of 1 MiB FP32 payloads. The value changes every round and every received element is checked. The final default-VMM results were:
+
+| GB10 allocation | Direction | Receiver mismatches | Test result |
+|---|---|---:|---|
+| Default cached, no discard | Spark → x86 | 8,125,443 | Receiver exits 1 |
+| Default cached, no discard | x86 → Spark | 8,126,464 | Receiver exits 1 |
+| Uncached+snoop | Spark → x86 | 0 | Both ranks exit 0 |
+| Uncached+snoop | x86 → Spark | 0 | Both ranks exit 0 |
+
+The reverse cached count is exactly 31 × 262,144: the first round passed and all elements in the following 31 rounds were stale. The forward count differs slightly because the direct send path can observe a mixture of old and newly visible source data. In both directions, uncached+snoop eliminated all mismatches without an L2 discard.
+
+This also explains an earlier false pass: a one-round cached transfer had zero mismatches. Reusing the same allocations with changing data is necessary for this test. NCCL's `flush=None` and successful completion are not evidence that arbitrary cached GB10 buffers are coherent.
+
+The adapter does not currently insert `discard.global.L2` inside NCCL, so default cached NCCL operation is intentionally reported as a failed test rather than a supported mode. `FORCE_UNCACHED=1` is the validated transparent-coherence option. This sacrifices the hot-L2 expert-cache advantage documented above; it is most suitable for streaming/read-once traffic.
+
+Raw results are `results/nccl-final-vmm-*.log` and `results/nccl-final-vmm-*-debug-*.log`. This remains a patched-NCCL research integration, not official GPUDirect support, legacy peermem compatibility, or coverage of arbitrary CUDA suballocators.
+
+### Throughput relative to unmodified NCCL
+
+The same NCCL commit was built without modifications for the stock baseline. The direct run used patched NCCL on Spark and the unmodified build on x86. After 10 warmups, CUDA events timed 200 operations at 1 MiB, 100 at 16 MiB, and 50 at 128 MiB. The benchmark does not include per-round host validation.
+
+| Message | Direction | Stock NCCL | Uncached+snoop direct |
+|---|---|---:|---:|
+| 1 MiB, repeat 2 / 3 | Spark → x86 | 7.30 / 7.41 GB/s | 7.28 / 7.03 GB/s |
+| 16 MiB | Spark → x86 | 9.39 GB/s | 9.32 GB/s |
+| 128 MiB | Spark → x86 | 9.59 GB/s | 9.61 GB/s |
+| 1 MiB, repeat 2 / 3 | x86 → Spark | 8.72 / 9.32 GB/s | 9.17 / 8.85 GB/s |
+| 16 MiB | x86 → Spark | 10.73 GB/s | 10.60 GB/s |
+| 128 MiB | x86 → Spark | 10.88 GB/s | 10.80 GB/s |
+
+The direct path provides no consistent advantage for this streaming workload. At 16/128 MiB the paths are effectively tied. At 1 MiB the direct path ranges from slightly faster to slightly slower depending on direction and repetition. This is consistent with a network-limited transfer where eliminating host copies does not automatically dominate protocol and uncached-access costs.
+
+An initial stock Spark→x86 1 MiB run measured 0.879 GB/s, while direct measured 7.02 GB/s. That apparent 8× difference was not reproducible: subsequent stock runs measured 7.30 and 7.41 GB/s, while direct measured 7.28 and 7.03 GB/s. The initial result is treated as a cold-start outlier and is not used for a performance claim. All results, including that outlier, are retained in `results/nccl-perf-*.log`.
+
+### TP-style AllReduce is not yet correct on the direct path
+
+`src/nccl_loop.cu` also supports `NCCL_ALLREDUCE=1`, with both ranks checking the FP32 sum. A one-round, 1 MiB stock AllReduce completed with zero mismatches. The direct path instead produced incorrect results in the automatically selected SIMPLE/RING configuration: rank 0 retained its local input while rank 1 returned zero for the sampled nonzero elements. Each rank reported 261,123 mismatches; the remaining elements included values such as zero that happened to match.
+
+The failure persisted with cached versus uncached+snoop allocations, VMM versus legacy allocation, user-buffer registration disabled, a 100 ms delay before validation, one channel, and GDR reads disabled. These controls rule out several simple explanations but do not yet identify the root cause.
+
+Protocol isolation produced:
+
+| Configuration | Result |
+|---|---|
+| Stock, automatic SIMPLE/RING | Zero mismatches |
+| Direct, automatic SIMPLE/RING | Incorrect sums |
+| Direct, forced `NCCL_PROTO=LL128` | Timed out on both ranks |
+| Direct, forced `NCCL_PROTO=LL` | Zero mismatches on both ranks, including a 32-round rerun |
+
+Therefore no representative TP AllReduce performance comparison is claimed. Measuring a configuration with incorrect results would be meaningless, and LL alone does not validate SIMPLE or LL128. The immediate conclusion is that the current adapter is suitable for the documented point-to-point experiments but not yet for production TP collectives.
+
+Relevant logs are `results/nccl-allreduce-*.log` and `results/nccl-perf-*-allreduce-*.log`.
+
 ## Limitations
 
 - The allocation interposer, private RM handles, memdesc layout, and kprobe observations are specific to the tested driver and kernel.

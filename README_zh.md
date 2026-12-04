@@ -51,14 +51,21 @@ GB10 的 CPU、GPU 和 CX-7 可以共享物理 DRAM，但 CUDA 分配方式决�
 - `cuMemCreate(HOST_NUMA)` 可以让 CPU、GPU、NIC 使用同一内存，但 GPU 访问性能仍可能低于设备分配；
 - `cudaMalloc + host staging` 保留设备 GEMV 性能，却需要额外的 GPU↔host 复制。
 
+GPU 缓存能力与外部一致性是两个独立属性：**cached** 表示 GPU 可以把数据保留在 L2，**coherent** 表示 CPU/NIC 访问会维护或监听这些 GPU cache line。因此一个分配完全可能是 cached 但 noncoherent。
+
 下面的 512 MiB GEMV 是一组具体的 GPU 侧有效吞吐对照，不是 RDMA 带宽。
 
-| 分配方式 | CPU 直接访问 | NIC 直接注册 | 512 MiB GEMV |
-|---|---|---|---:|
-| `cudaMalloc` | 否 | 否 | 248.9 GB/s |
-| `cudaMallocManaged` + prefetch | 是 | 不据此推断；本测试未使用 | 165.5 GB/s |
-| `cudaHostAllocMapped` | 是 | 是 | 228.2 GB/s |
-| `cuMemCreate(HOST_NUMA)` | 是 | 是 | 258.0 GB/s |
+| 分配 / 映射方式 | GPU 缓存 / 外部一致性 | CPU 直接访问 | NIC 直接注册 | 512 MiB GEMV |
+|---|---|---|---|---:|
+| 普通 `cudaMalloc` | Cached / 默认不 snoop | 否 | 否 | 248.9 GB/s |
+| `cudaMallocManaged` + prefetch | Cached / coherent | 是 | 不据此推断；本测试未使用 | 165.5 GB/s |
+| `cudaHostAllocMapped` | Host-backed；见下方的 L2 实测 | 是 | 是 | 228.2 GB/s |
+| `cuMemCreate(HOST_NUMA)` | Host-backed；本文未直接确认缓存属性 | 是 | 是 | 258.0 GB/s |
+| 自定义 device dma-buf，默认 | Cached / noncoherent | 实验性支持 | 实验性支持 | 249.1 GB/s |
+| 自定义 device dma-buf，cached+snoop | Cached / coherent | 实验性支持 | 实验性支持 | 163.6 GB/s |
+| 自定义 device dma-buf，uncached+snoop | Uncached / coherent | 实验性支持 | 实验性支持 | 248.9 GB/s |
+
+三种自定义路径都需要本项目的 allocation interposer 和内核模块，不是原生 CUDA 已提供的能力。对于两种 host-backed 路径，本文不仅凭带宽推断 cached/uncached PTE 属性：mapped host 在热 expert 测试中有实测 L2 命中率，而 HOST_NUMA 没有采集对应计数。
 
 顺序读带宽高不代表热点复用好。另一组顺序扫描中，设备、mapped host、HOST_NUMA 分别达到 **241.6、234.9、233.8 GB/s**。但同一个生产 NVFP4 projection kernel 中，250 条 route 反复读取一个热 expert 时，设备、mapped host、HOST_NUMA 分别耗时 **0.601、4.861、4.370 ms**。
 
@@ -428,6 +435,42 @@ sudo env FORCE_UNCACHED=1 ./selftest dual-pf
 
 同样可以把该环境变量传给 `benchmark` 的 pipeline、expert、TP 或 KV direct 模式。这些仍是实验性分配控制；默认非 snoop 路径保持不变。
 
+### 标准 verbs 与 NCCL 适配层
+
+`src/standard_reg.cpp` 现在可以登记多个 CUDA 分配。已登记 buffer 在首次使用时自动导出；`cuMemGetHandleForAddressRange` 返回独立的 dma-buf FD，标准 `ibv_reg_mr` 则转换为 `ibv_reg_dmabuf_mr`。未登记地址仍走原始 verbs 函数。selftest 已通过这两个标准入口在两个 CX-7 function 上完成默认和 uncached+snoop 测试。
+
+`build/libgb10_interpose.so` 是独立的 RM 分配 interposer，需要通过 `LD_PRELOAD` 加载。捕获状态按线程隔离，每次分配直接记录自己的 RM client，避免 NCCL proxy 线程使用错误的 client。
+
+仓库包含 `nccl/0001-gb10-dmabuf-adapter.patch`，对应 NCCL 2.32.7 commit `351f33fd087e0c4d0cfb99f1c61dc13da7996c28`。设置 `GB10_NCCL=1` 后，该补丁覆盖 GB10 不上报的 dma-buf/GDR 能力，替换 NCCL 的 CUDA dma-buf 回调，并跟踪公开 `ncclMemAlloc` 以及内部 VMM、legacy CUDA 分配。未设置该变量的远端保持原行为。完整构建和双机命令见 [英文 README](README.md#standard-verbs-and-nccl-adapter)，测试源码为 `src/nccl_loop.cu`。
+
+双机测试使用默认 VMM 分配，每轮传输 1 MiB，共 32 轮，并逐轮改变 payload：
+
+| GB10 分配 | 方向 | 接收端 mismatch | 结论 |
+|---|---|---:|---|
+| 默认 cached，无显式 L2 discard | Spark → x86 | 8,125,443 | 失败：读到旧数据 |
+| 默认 cached，无显式 L2 discard | x86 → Spark | 8,126,464 | 失败：读到旧数据 |
+| Uncached+snoop | Spark → x86 | 0 | 通过 |
+| Uncached+snoop | x86 → Spark | 0 | 通过 |
+
+单轮 cached 测试可能偶然通过，不能据此判断一致性。目前 NCCL 适配不会自动插入 `discard.global.L2`，因此已验证的免 discard NCCL 配置应使用 `FORCE_UNCACHED=1`。原始结果见 `results/nccl-final-vmm-*.log` 和对应 debug 日志。需要测吞吐时，可设置 `NCCL_BENCH=1` 和 `NCCL_BYTES`；该模式先预热 10 轮，再用 CUDA event 统计收发循环，不执行逐轮 host 校验。
+
+与同版本原生 NCCL 的吞吐对比如下（越高越好）：
+
+| 消息大小 | 方向 | 原生 NCCL | Uncached+snoop 直传 |
+|---|---|---:|---:|
+| 1 MiB，第 2 / 3 次 | Spark → x86 | 7.30 / 7.41 GB/s | 7.28 / 7.03 GB/s |
+| 16 MiB | Spark → x86 | 9.39 GB/s | 9.32 GB/s |
+| 128 MiB | Spark → x86 | 9.59 GB/s | 9.61 GB/s |
+| 1 MiB，第 2 / 3 次 | x86 → Spark | 8.72 / 9.32 GB/s | 9.17 / 8.85 GB/s |
+| 16 MiB | x86 → Spark | 10.73 GB/s | 10.60 GB/s |
+| 128 MiB | x86 → Spark | 10.88 GB/s | 10.80 GB/s |
+
+这个 streaming 场景没有一致的吞吐优势：大消息基本持平，小消息差异随方向和运行变化。原生正向首轮曾只有 0.879 GB/s，但随后两次为 7.30 和 7.41 GB/s，因此首轮按冷启动离群值处理，不能用来声称 8× 提升。原始输出见 `results/nccl-perf-*.log`。
+
+TP 常用的 AllReduce 还有更严重的限制：原生 NCCL 校验通过，但直传的 SIMPLE/RING 会算出错误结果，强制 LL128 则超时。只有强制 `NCCL_PROTO=LL` 后，两个 rank 的 32 轮校验才全部为零。因此目前不能声称代表性 AllReduce 有性能优势，必须先修复 SIMPLE 和 LL128 的正确性。测试通过 `NCCL_ALLREDUCE=1` 开启，日志见 `results/nccl-allreduce-*.log` 和 `results/nccl-perf-*-allreduce-*.log`。
+
+本次 x86 RTX 4060 Ti 对端仍使用 host staging，并未使用自定义 GPU 映射；测试时还需提高其固定 8 MiB memlock 限制。该实验不属于 legacy `nvidia-peermem` 或 NVIDIA 官方支持的 GPUDirect 配置，也不覆盖任意 CUDA 子分配器。
+
 ## 双机测试
 
 远端只需要 `g++` 和 libibverbs，不需要 CUDA。下面的管理网地址、RoCE 设备和 GID 是本次实验的示例，需要按实际环境修改。
@@ -533,8 +576,8 @@ sudo ./cpu_free 192.168.30.32 --transfers 20 --bytes 2097152
 
 1. **版本绑定。** RM 内部接口、kallsyms 解析、锁顺序和内存句柄捕获均绑定当前驱动。驱动或内核升级后必须重新验证。
 2. **需要 root 和可加载模块。** 生产环境还要自行处理模块签名、安全策略和故障恢复。
-3. **不是透明 CUDA allocator。** 当前捕获和导出逻辑针对一个已知分配，不是完整通用内存管理器。benchmark 使用独立 VMM 分配避免小 buffer 复用，但仍不能跟踪 CUDA 子分配器中的任意分配。
-4. **映射规模有限。** 当前每个 dma-buf 最多缓存两个 PCI attachment，模块同时只管理一个导出的分配。
+3. **不是透明 CUDA allocator。** registry 支持多个已知分配和补丁覆盖的 NCCL 路径，但不是完整通用内存管理器，仍不能跟踪 CUDA 子分配器中的任意分配。
+4. **映射规模有限。** 多个分配可以同时保持导出，但每个 dma-buf 最多缓存两个 PCI attachment。
 5. **缓存一致性由调用者负责。** CPU mmap、NIC DMA 和 GPU L2 之间不是无条件透明一致。尤其不能把 discard 当作脏数据写回。
 6. **同步尚未深度融合。** 权重流水线是顺序执行的 RDMA→发布→GEMV；TP 允许本地 GEMM 与 RDMA 重叠。两者都没有实现双缓冲、多 buffer 在途或 CUDA graph 优化。
 7. **网络控制面很简单。** TCP 交换使用 IPv4、本机字节序、无认证，仅适用于可信实验网络。RoCE 设备名、GID、IP 和 MTU 需要手工匹配。
@@ -548,6 +591,9 @@ kernel/gb10_p2p.c       RM memdesc、CPU mmap、双 PF DMA 映射
 kernel/gb10_uapi.h      用户态与模块的 ioctl ABI
 src/capture.c           分配时的 RM 句柄捕获
 src/export.c            cudaMalloc 到 dma-buf 的导出
+src/standard_reg.cpp    多分配 CUDA/verbs dma-buf 适配
+src/nccl_loop.cu        双向、多轮 NCCL 数据完整性测试
+nccl/                   版本绑定的 NCCL 接入补丁
 src/discard_l2.cu       GPU L2 discard kernel
 src/rdma.cpp            RC QP、TCP 控制面、双路径 RDMA READ
 src/server.cpp          远端只读矩阵、expert、TP partial 与 KV 数据源

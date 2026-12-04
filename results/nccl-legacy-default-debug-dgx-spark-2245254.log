@@ -1,0 +1,709 @@
+dgx-spark:2245254:2245254 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+dgx-spark:2245254:2245254 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to enP7s7
+dgx-spark:2245254:2245254 [0] NCCL INFO NCCL_SOCKET_IFNAME set to enP7s7
+dgx-spark:2245254:2245254 [0] NCCL INFO Bootstrap: Using enP7s7:192.168.30.161<0>
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:414 (bootstrapCreateRoot) Host Calloc Size 104 pointer 0xbda5eafa3ee0
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:419 (bootstrapCreateRoot) Host Calloc Size 16 pointer 0xbda5eaf52ca0
+dgx-spark:2245254:2245260 [0] NCCL INFO Socket handshake magic 0x564ab9f2fc4b9d6c (built-in default)
+dgx-spark:2245254:2245260 [0] NCCL INFO bootstrap.cc:333 (bootstrapRoot) Host Calloc Size 256 pointer 0xfe143c000bf0
+dgx-spark:2245254:2245260 [0] NCCL INFO bootstrap.cc:334 (bootstrapRoot) Host Calloc Size 56 pointer 0xfe143c000d00
+dgx-spark:2245254:2245254 [0] NCCL INFO cudaDriverVersion 13000
+dgx-spark:2245254:2245254 [0] NCCL INFO NCCL_CUMEM_ENABLE set by environment to 0.
+dgx-spark:2245254:2245254 [0] NCCL INFO NCCL version 2.32.7+cuda13.0
+dgx-spark:2245254:2245254 [0] NCCL INFO NCCL git version master 351f33f-dirty
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:3007 (ncclCommInitRankDev) Host Calloc Size 1202528 pointer 0xbda5ebafbd80
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:3008 (ncclCommInitRankDev) Host Calloc Size 4 pointer 0xbda5eb849070
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:3009 (ncclCommInitRankDev) Cuda Host Alloc Size 4 pointer 0x32ee00000
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:3010 (ncclCommInitRankDev) Host Calloc Size 4 pointer 0xbda5eb84a3c0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:3034 (ncclCommInitRankDev) Host Calloc Size 128 pointer 0xbda5eb84a570
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:542 (commAlloc) Host Calloc Size 8 pointer 0xbda5efd8a690
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+dgx-spark:2245254:2245254 [0] NCCL INFO dlvsym failed on mlx5dv_get_data_direct_sysfs_path - /lib/aarch64-linux-gnu/libmlx5.so: undefined symbol: mlx5dv_get_data_direct_sysfs_path, version MLX5_1.25 version MLX5_1.25
+dgx-spark:2245254:2245254 [0] NCCL INFO dlvsym failed on mlx5dv_reg_dmabuf_mr - /lib/aarch64-linux-gnu/libmlx5.so: undefined symbol: mlx5dv_reg_dmabuf_mr, version MLX5_1.25 version MLX5_1.25
+dgx-spark:2245254:2245254 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to enP7s7
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/IB: [0] rocep1s0f0:uverbs0:1/RoCE provider=Mlx5 speed=200000 context=0xbda5efdb2260 pciPath=/sys/devices/pci0000:00/0000:00:00.0/0000:01:00.0 ar=0 oooRqSize=0
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/IB: [2] roceP2p1s0f0:uverbs2:1/RoCE provider=Mlx5 speed=200000 context=0xbda5efdf3960 pciPath=/sys/devices/pci0002:00/0002:00:00.0/0002:01:00.0 ar=0 oooRqSize=0
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/IB : Made virtual device [0] name=rocep1s0f0 speed=200000 ndevs=1 rail=-1 plane=-1
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/IB : Made virtual device [1] name=roceP2p1s0f0 speed=200000 ndevs=1 rail=-1 plane=-1
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/IB : Using [0]rocep1s0f0:1/RoCE [1]roceP2p1s0f0:1/RoCE [RO]; OOB enP7s7:192.168.30.161<0>
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net_ib/init.cc:693 (ncclIbInit) Host Calloc Size 4 pointer 0xbda5efdae830
+dgx-spark:2245254:2245254 [0] NCCL INFO Initialized NET plugin IB
+dgx-spark:2245254:2245254 [0] NCCL INFO Assigned NET plugin IB to comm
+dgx-spark:2245254:2245254 [0] NCCL INFO RMA/Plugin: Could not find: libnccl-rma.so
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net_ib/gin.cc:105 (ncclGinIbInitType) Host Calloc Size 4 pointer 0xbda5efdae900
+dgx-spark:2245254:2245254 [0] NCCL INFO RMA/Plugin: Initialized plugin 
+dgx-spark:2245254:2245254 [0] NCCL INFO RMA/Plugin: Assigned plugin RMA_IB_PROXY to comm
+dgx-spark:2245254:2245254 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net_ib/gin.cc:105 (ncclGinIbInitType) Host Calloc Size 4 pointer 0xbda5efdae920
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net_ib/gin.cc:105 (ncclGinIbInitType) Host Calloc Size 4 pointer 0xbda5efdae940
+dgx-spark:2245254:2245254 [0] NCCL INFO Using network IB
+dgx-spark:2245254:2245254 [0] NCCL INFO mem_manager.cc:37 (ncclMemManagerInit) Host Calloc Size 144 pointer 0xbda5efdae960
+dgx-spark:2245254:2245254 [0] NCCL INFO MemManager: Initialized for device 0
+dgx-spark:2245254:2245254 [0] NCCL INFO Loaded NVML from libnvidia-ml.so.1
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:607 (commAlloc) Host Calloc Size 16 pointer 0xbda5efd9aed0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:608 (commAlloc) Host Calloc Size 16 pointer 0xbda5efdafc50
+dgx-spark:2245254:2245254 [0] NCCL INFO misc/utils.cc:282 (allocateSpilled) memory stack hunk malloc(65536)
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:618 (commAlloc) Host Calloc Size 8 pointer 0xbda5efdafc70
+dgx-spark:2245254:2245254 [0] NCCL INFO [Rank 0] ncclCommInitRank comm 0xbda5ebafbd80 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId f01000 commId 0x15167aa2379bfe19 - Init START
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:898 (bootstrapInit) Host Calloc Size 56 pointer 0xbda5eaf8ccc0
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:899 (bootstrapInit) Host Calloc Size 104 pointer 0xbda5efdae4e0
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:904 (bootstrapInit) Host Calloc Size 16 pointer 0xbda5efdb0d80
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:912 (bootstrapInit) Host Calloc Size 56 pointer 0xbda5efdb0da0
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:918 (bootstrapInit) Host Calloc Size 112 pointer 0xbda5ee206270
+dgx-spark:2245254:2245254 [0] NCCL INFO RAS network listening socket at 192.168.30.161<60449>
+dgx-spark:2245254:2245254 [0] NCCL INFO RAS client listening socket at 127.0.0.1<28028>
+dgx-spark:2245254:2245254 [0] NCCL INFO ras/ras.cc:139 (ncclRasCommInit) Mem Realloc old size 0, new size 256 pointer 0xbda5ee571cc0
+dgx-spark:2245254:2245254 [0] NCCL INFO bootstrap.cc:714 (ringAllInfo) Host Calloc Size 240 pointer 0xbda5efdaf3d0
+dgx-spark:2245254:2245254 [0] NCCL INFO Bootstrap timings total 0.003474 (create 0.000035, send 0.000146, recv 0.000993, ring 0.000623, delay 0.000000)
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1295 (initTransportsRank) Host Calloc Size 552 pointer 0xbda5efea19c0
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS thread started
+dgx-spark:2245254:2245324 [0] NCCL INFO ras/ras.cc:742 (rasGetNewPollEntry) Mem Realloc old size 0, new size 32 pointer 0xfe143c000bf0
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS handling local addRanks request (old nRasPeers 0)
+dgx-spark:2245254:2245324 [0] NCCL INFO ras/peers.cc:119 (rasRanksConvertToPeers) Host Calloc Size 128 pointer 0xfe143c000c20
+dgx-spark:2245254:2245324 [0] NCCL INFO ras/peers.cc:235 (rasPeersUpdate) Host Calloc Size 128 pointer 0xfe143c000d40
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS finished local processing of addRanks request (new nRasPeers 2, nRankPeers 2)
+dgx-spark:2245254:2245324 [0] NCCL INFO ras/peers.cc:709 (rasLinkReinitConns) Host Calloc Size 32 pointer 0xfe143c000cb0
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS link 1: calculated deferred primary connection with 192.168.30.32<50871>
+dgx-spark:2245254:2245324 [0] NCCL INFO ras/peers.cc:709 (rasLinkReinitConns) Host Calloc Size 32 pointer 0xfe143c000dd0
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS link -1: calculated deferred primary connection with 192.168.30.32<50871>
+
+[2026-12-04 02:02:40] dgx-spark:2245254:2245254 [0] init.cc:1368 (initTransportsRank) NCCL ATTN Mismatched NCCL git versions detected: rank 0 fingerprint 0x74ee741e, rank 1 fingerprint 0x62470158
+dgx-spark:2245254:2245324 [0] NCCL INFO ras/rasnet.cc:404 (getNewSockEntry) Host Calloc Size 176 pointer 0xfe143c000e00
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS new incoming socket connection from 192.168.30.32<40520>
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS handling connInit from 192.168.30.32<40520> (version 2.32.7, listeningAddr 192.168.30.32<50871>, peersHash 0x9ba018b7314cf687, deadPeersHash 0x0)
+dgx-spark:2245254:2245324 [0] NCCL INFO ras/rasnet.cc:53 (getNewConnEntry) Host Calloc Size 168 pointer 0xfe143c000ec0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.h:84 (xmlAlloc) Host Calloc Size 3610632 pointer 0xbda5efea2d40
+dgx-spark:2245254:2245254 [0] NCCL INFO Topology detection: could not read /sys/devices/system/node/node4294967295/cpumap, using empty affinity
+dgx-spark:2245254:2245254 [0] NCCL INFO TOPO/NET : Importing network plugins to topology
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/GIN_IB_GDAKI : GPU Direct RDMA Enabled for HCA 0 'rocep1s0f0'
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep1s0f0 in topo with pciPath=/sys/devices/pci0000:00/0000:00:00.0/0000:01:00.0 net=0 gin=1 rma=(null) keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/GIN_IB_GDAKI : GPU Direct RDMA Enabled for HCA 1 'roceP2p1s0f0'
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclTopoPopulateNics : Filled roceP2p1s0f0 in topo with pciPath=/sys/devices/pci0002:00/0002:00:00.0/0002:01:00.0 net=0 gin=1 rma=(null) keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Enabled for HCA 0 'rocep1s0f0'
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep1s0f0 in topo with pciPath=/sys/devices/pci0000:00/0000:00:00.0/0000:01:00.0 net=0 gin=(null) rma=1 keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Enabled for HCA 1 'roceP2p1s0f0'
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclTopoPopulateNics : Filled roceP2p1s0f0 in topo with pciPath=/sys/devices/pci0002:00/0002:00:00.0/0002:01:00.0 net=0 gin=(null) rma=1 keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/IB : GPU Direct RDMA Enabled for HCA 0 'rocep1s0f0'
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep1s0f0 in topo with pciPath=/sys/devices/pci0000:00/0000:00:00.0/0000:01:00.0 net=1 gin=(null) rma=(null) keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/IB : GPU Direct RDMA Enabled for HCA 1 'roceP2p1s0f0'
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclTopoPopulateNics : Filled roceP2p1s0f0 in topo with pciPath=/sys/devices/pci0002:00/0002:00:00.0/0002:01:00.0 net=1 gin=(null) rma=(null) keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1699 (ncclTopoMakeVNics) Host Calloc Size 16 pointer 0xbda5eaf57830
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1700 (ncclTopoMakeVNics) Host Calloc Size 8 pointer 0xbda5eafa3f20
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1701 (ncclTopoMakeVNics) Host Calloc Size 256 pointer 0xbda5ee572020
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1485 (ncclTopoAutoMerge) Host Calloc Size 16 pointer 0xbda5efea1d30
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0xbda5f0214550
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0xbda5f0214550
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0xbda5f0214550
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0xbda5f0214550
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0xbda5f0214550
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0xbda5f0215960
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0xbda5f0216d70
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0xbda5f0218180
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0xbda5f0216d70
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0xbda5f0218180
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0xbda5f0216d70
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:2132 (ncclTopoGetSystem) Host Calloc Size 8 pointer 0xbda5eaf57830
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:2140 (ncclTopoGetSystem) Host Calloc Size 3610632 pointer 0xbda5f0214550
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/topo.cc:1074 (ncclTopoGetSystemFromXml) Host Calloc Size 60626048 pointer 0xfe142131e010
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5eaf57830
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1d30
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1d70
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1db0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1df0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1e10
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1e30
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1e50
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1ea0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1ef0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1f40
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2d40
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2d60
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2da0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2de0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2e30
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2e80
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2ed0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2f20
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2f70
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2fc0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3010
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3060
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3080
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea30c0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3110
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3160
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea31b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea31d0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea31f0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3250
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea32b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3310
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3370
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea33b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3410
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3480
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea34f0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3560
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea35d0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3640
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea36c0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3740
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea37c0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3a50
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3a90
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3af0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3b60
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3bd0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3c40
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3cb0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3d20
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3da0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3e20
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3ea0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4130
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4170
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea41d0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4240
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea42b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4320
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4390
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4400
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4480
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4500
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4580
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:886 (ncclTopoTrimSystem) Host Calloc Size 4 pointer 0xbda5efea4840
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:887 (ncclTopoTrimSystem) Host Calloc Size 8 pointer 0xbda5efea4860
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2dc0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5eaf57830
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2d60
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1df0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea4860
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2fc0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea30a0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3080
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1d50
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1d30
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2d40
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea4840
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1ef0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1ea0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea31d0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1e30
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2ed0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea32b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2e80
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1e50
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2f20
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3310
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1f40
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3010
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1e10
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea31f0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3160
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1dd0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea1db0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3840
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea3f20
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea4600
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0xbda5efea2e30
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3680
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4320
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3740
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3e60
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3e20
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4540
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4500
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3560
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3780
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3480
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3af0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3700
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea36c0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3de0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3da0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea44c0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4480
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea41d0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4580
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3990
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4070
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4750
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea37c0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3ee0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3ea0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea47d0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3cb0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea4390
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3210
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea3a10
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea40f0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea35d0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0xbda5efea34f0
+dgx-spark:2245254:2245254 [0] NCCL INFO === System : maxBw 12.0 totalBw 0.2 ===
+dgx-spark:2245254:2245254 [0] NCCL INFO CPU/0-ffffffffffffff (3/-1/-1)
+dgx-spark:2245254:2245254 [0] NCCL INFO + C2C[345.0] - DEV/0-f01000
+dgx-spark:2245254:2245254 [0] NCCL INFO + PCI[12.0] - NIC/0-ff000000001000
+dgx-spark:2245254:2245254 [0] NCCL INFO               + NET[25.0] - GIN/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO               + NET[25.0] - RMA/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO               + NET[25.0] - NET/0-0 (0/3b3f9d00030b2148/1/25.000000)
+dgx-spark:2245254:2245254 [0] NCCL INFO + PCI[12.0] - NIC/0-ff000000201000
+dgx-spark:2245254:2245254 [0] NCCL INFO               + NET[25.0] - GIN/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO               + NET[25.0] - RMA/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO               + NET[25.0] - NET/0-1 (0/3b3f9d00030b2148/1/25.000000)
+dgx-spark:2245254:2245254 [0] NCCL INFO + PCI[0.2] - DEV/0-f01000 (10de2e1210de0000)
+dgx-spark:2245254:2245254 [0] NCCL INFO              + LOC[5000.0] - GPU/0-f01000
+dgx-spark:2245254:2245254 [0] NCCL INFO              + C2C[345.0] - CPU/0-ffffffffffffff
+dgx-spark:2245254:2245254 [0] NCCL INFO ==========================================
+dgx-spark:2245254:2245254 [0] NCCL INFO GPU/0-f01000 :GPU/0-f01000 (0/5000.0/LOC) CPU/0-ffffffffffffff (2/345.0/C2C) NET/0-0 (4/12.0/P2C) NET/0-1 (4/12.0/P2C) GIN/0-0 (4/12.0/PHB) GIN/0-1 (4/12.0/PHB) RMA/0-0 (4/12.0/PHB) RMA/0-1 (4/12.0/PHB) DEV/0-f01000 (1/5000.0/LOC) 
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/0-0 :GPU/0-f01000 (4/12.0/P2C) CPU/0-ffffffffffffff (2/12.0/PHB) NET/0-0 (0/5000.0/LOC) NET/0-1 (4/12.0/PHB) GIN/0-0 (2/25.0/LOC) GIN/0-1 (4/12.0/PHB) RMA/0-0 (2/25.0/LOC) RMA/0-1 (4/12.0/PHB) DEV/0-f01000 (3/12.0/PHB) 
+dgx-spark:2245254:2245254 [0] NCCL INFO NET/0-1 :GPU/0-f01000 (4/12.0/P2C) CPU/0-ffffffffffffff (2/12.0/PHB) NET/0-0 (4/12.0/PHB) NET/0-1 (0/5000.0/LOC) GIN/0-0 (4/12.0/PHB) GIN/0-1 (2/25.0/LOC) RMA/0-0 (4/12.0/PHB) RMA/0-1 (2/25.0/LOC) DEV/0-f01000 (3/12.0/PHB) 
+dgx-spark:2245254:2245254 [0] NCCL INFO GIN/0-0 :GPU/0-f01000 (4/12.0/PHB) CPU/0-ffffffffffffff (2/12.0/PHB) NET/0-0 (2/25.0/LOC) NET/0-1 (4/12.0/PHB) GIN/0-0 (0/5000.0/LOC) GIN/0-1 (4/12.0/PHB) RMA/0-0 (2/25.0/LOC) RMA/0-1 (4/12.0/PHB) DEV/0-f01000 (3/12.0/PHB) 
+dgx-spark:2245254:2245254 [0] NCCL INFO GIN/0-1 :GPU/0-f01000 (4/12.0/PHB) CPU/0-ffffffffffffff (2/12.0/PHB) NET/0-0 (4/12.0/PHB) NET/0-1 (2/25.0/LOC) GIN/0-0 (4/12.0/PHB) GIN/0-1 (0/5000.0/LOC) RMA/0-0 (4/12.0/PHB) RMA/0-1 (2/25.0/LOC) DEV/0-f01000 (3/12.0/PHB) 
+dgx-spark:2245254:2245254 [0] NCCL INFO RMA/0-0 :GPU/0-f01000 (4/12.0/PHB) CPU/0-ffffffffffffff (2/12.0/PHB) NET/0-0 (2/25.0/LOC) NET/0-1 (4/12.0/PHB) GIN/0-0 (2/25.0/LOC) GIN/0-1 (4/12.0/PHB) RMA/0-0 (0/5000.0/LOC) RMA/0-1 (4/12.0/PHB) DEV/0-f01000 (3/12.0/PHB) 
+dgx-spark:2245254:2245254 [0] NCCL INFO RMA/0-1 :GPU/0-f01000 (4/12.0/PHB) CPU/0-ffffffffffffff (2/12.0/PHB) NET/0-0 (4/12.0/PHB) NET/0-1 (2/25.0/LOC) GIN/0-0 (4/12.0/PHB) GIN/0-1 (2/25.0/LOC) RMA/0-0 (4/12.0/PHB) RMA/0-1 (0/5000.0/LOC) DEV/0-f01000 (3/12.0/PHB) 
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is empty, ignoring. (GPU affinity =  ; CPU affinity = 0-19).
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:1096 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0xbda5efea3ad0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:1108 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0xbda5efea41b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:1331 (ncclTopoCompute) Host Calloc Size 164928 pointer 0xbda5efea48b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:623 (ncclTopoSelectNetsCacheCreate) Host Calloc Size 416 pointer 0xbda5efeccd00
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0xbda5efea3ad0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0xbda5efea4710
+dgx-spark:2245254:2245254 [0] NCCL INFO Pattern 4, crossNic 0, nChannels 32, bw 0.240000/0.240000, type LOC/P2C, sameChannels 1
+dgx-spark:2245254:2245254 [0] NCCL INFO  0 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  1 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  2 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  3 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  4 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  5 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  6 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  7 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  8 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  9 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 10 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 11 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 12 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 13 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 14 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 15 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 16 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 17 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 18 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 19 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 20 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 21 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 22 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 23 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 24 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 25 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 26 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 27 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 28 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 29 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 30 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 31 : NET/0-1 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:1096 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0xbda5efecd170
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:1108 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0xbda5efeccef0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:1331 (ncclTopoCompute) Host Calloc Size 164928 pointer 0xbda5efea48b0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:623 (ncclTopoSelectNetsCacheCreate) Host Calloc Size 416 pointer 0xbda5efeccd00
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0xbda5efecd170
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0xbda5efeccf10
+dgx-spark:2245254:2245254 [0] NCCL INFO Pattern 3, crossNic 0, nChannels 32, bw 0.240000/0.120000, type LOC/P2C, sameChannels 1
+dgx-spark:2245254:2245254 [0] NCCL INFO  0 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  1 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO  2 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  3 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO  4 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  5 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO  6 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  7 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO  8 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO  9 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 10 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 11 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 12 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 13 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 14 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 15 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 16 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 17 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 18 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 19 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 20 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 21 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 22 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 23 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 24 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 25 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 26 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 27 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 28 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 29 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO 30 : NET/0-0 GPU/0-f01000 NET/0-0
+dgx-spark:2245254:2245254 [0] NCCL INFO 31 : NET/0-1 GPU/0-f01000 NET/0-1
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1552 (initTransportsRank) Host Calloc Size 4656 pointer 0xbda5efea48b0
+dgx-spark:2245254:2245254 [0] NCCL INFO Rank 0: 2 Net devices
+dgx-spark:2245254:2245254 [0] NCCL INFO Rank 0: 0 CollNet devices
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1602 (initTransportsRank) Host Calloc Size 8 pointer 0xbda5efeccff0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1603 (initTransportsRank) Host Calloc Size 8 pointer 0xbda5efeccfd0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1604 (initTransportsRank) Host Calloc Size 8 pointer 0xbda5efeccfb0
+dgx-spark:2245254:2245254 [0] NCCL INFO Local Net device counts across ranks: min 2 max 2
+dgx-spark:2245254:2245254 [0] NCCL INFO Local CollNet device counts across ranks: min 0 max 0
+dgx-spark:2245254:2245254 [0] NCCL INFO CPUs with mixed architecture were detected.
+dgx-spark:2245254:2245254 [0] NCCL INFO CPUs with mixed vendors were detected.
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1703 (initTransportsRank) Host Calloc Size 32 pointer 0xbda5efea4880
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1704 (initTransportsRank) Host Calloc Size 8 pointer 0xbda5efeccf90
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1713 (initTransportsRank) Host Calloc Size 4 pointer 0xbda5efea41b0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1713 (initTransportsRank) Host Calloc Size 4 pointer 0xbda5efea3ad0
+dgx-spark:2245254:2245254 [0] NCCL INFO comm 0xbda5ebafbd80 rank 0 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1753 (initTransportsRank) Host Calloc Size 16 pointer 0xbda5efecd070
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1799 (initTransportsRank) Host Calloc Size 512 pointer 0xbda5eaf87500
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:410 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5eaf87b50
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:411 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5eaf89cc0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:412 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5eaf88170
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:413 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5eaf9ada0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:414 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5efea5af0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:415 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5efea5d00
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:416 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5efea5f10
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/connect.cc:417 (ncclTopoPostset) Host Calloc Size 512 pointer 0xbda5efea6120
+dgx-spark:2245254:2245254 [0] NCCL INFO Tree 0 : -1 -> 0 -> 1/-1/-1
+dgx-spark:2245254:2245254 [0] NCCL INFO Tree 1 : 1 -> 0 -> -1/-1/-1
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/rings.cc:33 (ncclBuildRings) Host Calloc Size 8 pointer 0xbda5efea6330
+dgx-spark:2245254:2245254 [0] NCCL INFO Channel 00/02 : 0 1
+dgx-spark:2245254:2245254 [0] NCCL INFO Channel 01/02 : 0 1
+dgx-spark:2245254:2245254 [0] NCCL INFO Ring 00 : 1 -> 0 -> 1
+dgx-spark:2245254:2245254 [0] NCCL INFO Ring 01 : 1 -> 0 -> 1
+dgx-spark:2245254:2245254 [0] NCCL INFO Trees [0] 1/-1/-1->0->-1 [1] -1/-1/-1->0->1
+dgx-spark:2245254:2245254 [0] NCCL INFO P2P Chunksize set to 131072
+dgx-spark:2245254:2245254 [0] NCCL INFO Simple Buffer Size set to 4194304
+dgx-spark:2245254:2245254 [0] NCCL INFO Tuning P2P operations with maxP2pPeers = 2
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1836 (initTransportsRank) Host Calloc Size 4 pointer 0xbda5efea6330
+dgx-spark:2245254:2245254 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+dgx-spark:2245254:2245254 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 0 isAllCudaP2p 1
+dgx-spark:2245254:2245254 [0] NCCL INFO UDS: Creating service thread comm 0xbda5ebafbd80 rank 0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1855 (initTransportsRank) Host Calloc Size 96 pointer 0xbda5efea1c30
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1134 (ncclP2pSchedule) Host Calloc Size 8 pointer 0xbda5efea64c0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1135 (ncclP2pSchedule) Host Calloc Size 8 pointer 0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:1156 (ncclP2pSchedule) Host Calloc Size 12 pointer 0xbda5efea6530
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:102 (initChannel) Host Calloc Size 1872 pointer 0xbda5efea6550
+dgx-spark:2245254:2245326 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 9
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:113 (initChannel) Cuda CallocAsync Size 1216 pointer 0x21a8000000 memType 2
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:117 (initChannel) Cuda CallocAsync Size 32 pointer 0x21a8000600 memType 2
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:119 (initChannel) Host Calloc Size 32 pointer 0xbda5efea64e0
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:129 (initChannel) Cuda CallocAsync Size 8 pointer 0x21a8000800 memType 2
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:102 (initChannel) Host Calloc Size 1872 pointer 0xbda5efea95d0
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:113 (initChannel) Cuda CallocAsync Size 1216 pointer 0x21a8000a00 memType 2
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:117 (initChannel) Cuda CallocAsync Size 32 pointer 0x21a8001000 memType 2
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:119 (initChannel) Host Calloc Size 32 pointer 0xbda5efeaa720
+dgx-spark:2245254:2245254 [0] NCCL INFO channel.cc:129 (initChannel) Cuda CallocAsync Size 8 pointer 0x21a8001200 memType 2
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eb1bb440
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eaf636d0
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5efeaac40
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:166 (ncclTransportP2pSetup) Host Calloc Size 32768 pointer 0xbda5efeab050
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:1198 (ncclProxyConnect) Host Calloc Size 208 pointer 0xbda5efeb3060
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:1199 (ncclProxyConnect) Host Calloc Size 64 pointer 0xbda5efdb1070
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:1200 (ncclProxyConnect) Host Calloc Size 16 pointer 0xbda5efea6530
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb3140
+dgx-spark:2245254:2245325 [0] NCCL INFO [Proxy Service] Device 0 CPU core 13
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1822 (ncclProxyService) Host Calloc Size 1168 pointer 0xfe1414000c80
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1823 (ncclProxyService) Host Calloc Size 19720 pointer 0xfe1414001120
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1824 (ncclProxyService) Host Calloc Size 1168 pointer 0xfe1414005e30
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1825 (ncclProxyService) Host Calloc Size 584 pointer 0xfe14140062d0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy listening socket at 192.168.30.161<52347>
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe1414006520
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0xfe1414006560
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0xfe1414006580
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1083 (ncclProxyNewConnection) Mem Realloc old size 0, new size 8 pointer 0xfe14140065a0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1084 (ncclProxyNewConnection) Host Calloc Size 19456 pointer 0xfe14140065c0
+dgx-spark:2245254:2245325 [0] NCCL INFO os/linux.cc:820 (ncclOsShmOpen) Allocated 73138868 bytes of shared memory in /dev/shm/nccl-YPbjFB
+dgx-spark:2245254:2245325 [0] NCCL INFO os/linux.cc:768 (ncclOsShmHandleInit) SHM path string Size 21 pointer 0xfe141400b210
+dgx-spark:2245254:2245325 [0] NCCL INFO New proxy recv connection 0 from local rank 0, transport 2
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=1 op.reqBuff=0xfe1414006560 op.respSize=24 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Init res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected to proxy tpRank 0 -> connection 0xfe14140065c0
+dgx-spark:2245254:2245327 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 14
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400b3e0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0xfe141400b420
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb31b0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 128 pointer 0xfe141400b450
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:800 (recvProxySetup) Host Calloc Size 1624 pointer 0xfe141400b4e0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:679 (ncclIbListen) Host Calloc Size 120 pointer 0xfe141400bb40
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=3 op.reqBuff=0xfe141400b420 op.respSize=128 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Setup res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [receive] via NET/IB/0/GDRDMA/flush=None
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb31e0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400bbf0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0xfe1414006580
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0xfe1414006560
+dgx-spark:2245254:2245325 [0] NCCL INFO New proxy recv connection 1 from local rank 0, transport 2
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=1 op.reqBuff=0xfe1414006580 op.respSize=24 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Init res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected to proxy tpRank 0 -> connection 0xfe1414006658
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb3210
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400bc30
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0xfe141400b420
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 128 pointer 0xfe141400b450
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:800 (recvProxySetup) Host Calloc Size 1624 pointer 0xfe141400bc70
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:679 (ncclIbListen) Host Calloc Size 120 pointer 0xfe141400c2d0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=3 op.reqBuff=0xfe141400b420 op.respSize=128 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Setup res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [receive] via NET/IB/0/GDRDMA/flush=None
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb3240
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400c350
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0xfe1414006560
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0xfe1414006580
+dgx-spark:2245254:2245325 [0] NCCL INFO New proxy send connection 2 from local rank 0, transport 2
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=1 op.reqBuff=0xfe1414006560 op.respSize=24 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Init res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected to proxy tpRank 0 -> connection 0xfe14140066f0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400c390
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0xfe141400b420
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb3270
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:759 (sendProxySetup) Host Calloc Size 1600 pointer 0xfe141400c3d0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=3 op.reqBuff=0xfe141400b420 op.respSize=0 done
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Setup res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb32a0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400ca20
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0xfe1414006580
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0xfe1414006560
+dgx-spark:2245254:2245325 [0] NCCL INFO New proxy send connection 3 from local rank 0, transport 2
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=1 op.reqBuff=0xfe1414006580 op.respSize=24 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Init res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected to proxy tpRank 0 -> connection 0xfe1414006788
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb32a0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400ca60
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0xfe141400b420
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:759 (sendProxySetup) Host Calloc Size 1600 pointer 0xfe141400caa0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=3 op.reqBuff=0xfe141400b420 op.respSize=0 done
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Setup res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net.cc:463 (sendConnect) Host Calloc Size 1400 pointer 0xbda5efeb32a0
+dgx-spark:2245254:2245254 [0] NCCL INFO sendConnect ncclProxyCallAsync opId=0xbda5efea68f8
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efea92e0
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net.cc:574 (recvConnect) Host Calloc Size 1400 pointer 0xbda5efeb3da0
+dgx-spark:2245254:2245254 [0] NCCL INFO recvConnect ncclProxyCallAsync opId=0xbda5efea6ac8 &recv->proxyConn=0xbda5efea6ad8 connectInfo=0xbda5efeab250
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efea9310
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net.cc:463 (sendConnect) Host Calloc Size 1400 pointer 0xbda5efeb48a0
+dgx-spark:2245254:2245254 [0] NCCL INFO sendConnect ncclProxyCallAsync opId=0xbda5efea9978
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb4e20
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net.cc:574 (recvConnect) Host Calloc Size 1400 pointer 0xbda5efeb53d0
+dgx-spark:2245254:2245254 [0] NCCL INFO recvConnect ncclProxyCallAsync opId=0xbda5efea9b48 &recv->proxyConn=0xbda5efea9b58 connectInfo=0xbda5efeab350
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb5950
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400ca60
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 172 pointer 0xfe141400d0f0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0xfe141400d1b0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:905 (ncclIbConnectImpl) Ib Alloc Size 317184 pointer 0xfe141400e000
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the send communicator (comm=0xfe141400e000)
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:931 (ncclIbConnectImpl) Ib Alloc Size 4712 pointer 0xfe141405d000
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Connect res=0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400d730
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 48 pointer 0xfe141400ca20
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0xfe141400d770
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1472 (ncclIbAcceptImpl) Host Calloc Size 24 pointer 0xfe141400dcf0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1491 (ncclIbAcceptImpl) Ib Alloc Size 338624 pointer 0xfe1414060000
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the recv communicator (comm=0xfe1414060000)
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbRecvCommInit: Receive work requests will be posted on-demand
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1503 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0xfe14140b4000
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Connect res=0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141400dd10
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 172 pointer 0xfe141400dd50
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0xfe141405f010
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:905 (ncclIbConnectImpl) Ib Alloc Size 317184 pointer 0xfe14140b7000
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the send communicator (comm=0xfe14140b7000)
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:931 (ncclIbConnectImpl) Ib Alloc Size 4712 pointer 0xfe1414106000
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Connect res=0
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbSenderQpsCreate: QP created: port=1 dev=0 devName=rocep1s0f0 ndevs=2 nmdevs=2 qp_num=542 pkey=0 pd=0xfe141400de10 oooRq=0
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbConnectImpl: NCCL Dev 0 IbDev 0 Port 1 qp_num 542 mtu 5 GID 5 (0/100C80AFFFF0000) ctsFifoRkey=0x176e2d ctsFifoLkey=0x176e2d
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbConnectImpl: IbDev 0 Port 1 qp_num 542 query_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbReceiverQpsCreateToRts: QP created: port=1 dev=0 devName=rocep1s0f0 ndevs=2 nmdevs=2 qp_num=543 pkey=0 pd=0xfe141400de10 oooRq=0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1733 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0xfe14140b4000
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbSenderQpsCreate: QP created: port=1 dev=0 devName=rocep1s0f0 ndevs=2 nmdevs=2 qp_num=544 pkey=0 pd=0xfe141400de10 oooRq=0
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbConnectImpl: NCCL Dev 0 IbDev 0 Port 1 qp_num 544 mtu 5 GID 5 (0/100C80AFFFF0000) ctsFifoRkey=0x17d28f ctsFifoLkey=0x17d28f
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbConnectImpl: IbDev 0 Port 1 qp_num 544 query_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141415d9a0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 48 pointer 0xfe141415d9e0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0xfe141415da20
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1472 (ncclIbAcceptImpl) Host Calloc Size 24 pointer 0xfe141411bfe0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1491 (ncclIbAcceptImpl) Ib Alloc Size 338624 pointer 0xfe14141b2000
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the recv communicator (comm=0xfe14141b2000)
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbRecvCommInit: Receive work requests will be posted on-demand
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1503 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0xfe1414206000
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Connect res=0
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbSenderQpsToRts: Set ECE: IbDev 0 Port 1 qp_num 542 set_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:970 (sendProxyConnect) Cuda Calloc Size 9109504 pointer 0x21a8200000 memType 0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:977 (sendProxyConnect) Cuda Host Alloc Size 532480 pointer 0x32ee00200
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/reg.cc:24 (ncclIbRegMrDmaBufInternal2) Mem Realloc old size 0, new size 1024 pointer 0xfe1414144690
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea68f8 op.type=4 op.reqBuff=0xfe141400d0f0 op.respSize=1400 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea68f8
+dgx-spark:2245254:2245254 [0] NCCL INFO Queuing opId=0xbda5efea68f8 respBuff=0xbda5efeb5f00 respSize=1400
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Dequeued cached opId=0xbda5efea68f8
+dgx-spark:2245254:2245254 [0] NCCL INFO sendConnect ncclPollProxyResponse opId=0xbda5efea68f8
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:1151 (recvProxyConnect) Cuda Calloc Size 9633792 pointer 0x21a8c00000 memType 0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:1157 (recvProxyConnect) Cuda Host Alloc Size 8192 pointer 0x32ee82200
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6ac8 op.type=4 op.reqBuff=0xfe141400ca20 op.respSize=1400 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6ac8
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6ac8 matches expected opId=0xbda5efea6ac8
+dgx-spark:2245254:2245254 [0] NCCL INFO recvConnect ncclPollProxyResponse opId=0xbda5efea6ac8
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbReceiverQpsCreateToRts: QP created: port=1 dev=0 devName=rocep1s0f0 ndevs=2 nmdevs=2 qp_num=545 pkey=0 pd=0xfe141400de10 oooRq=0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:1733 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0xfe1414206000
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbSenderQpsToRts: Set ECE: IbDev 0 Port 1 qp_num 544 set_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:970 (sendProxyConnect) Cuda Calloc Size 9109504 pointer 0x21a9600000 memType 0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:977 (sendProxyConnect) Cuda Host Alloc Size 532480 pointer 0x32ee84200
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea9978 op.type=4 op.reqBuff=0xfe141400dd50 op.respSize=1400 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea9978
+dgx-spark:2245254:2245254 [0] NCCL INFO Queuing opId=0xbda5efea9978 respBuff=0xbda5efeb3820 respSize=1400
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Dequeued cached opId=0xbda5efea9978
+dgx-spark:2245254:2245254 [0] NCCL INFO sendConnect ncclPollProxyResponse opId=0xbda5efea9978
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:1151 (recvProxyConnect) Cuda Calloc Size 9633792 pointer 0x21aa000000 memType 0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:1157 (recvProxyConnect) Cuda Host Alloc Size 8192 pointer 0x32ef06200
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea9b48 op.type=4 op.reqBuff=0xfe141415d9e0 op.respSize=1400 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea9b48
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea9b48 matches expected opId=0xbda5efea9b48
+dgx-spark:2245254:2245254 [0] NCCL INFO recvConnect ncclPollProxyResponse opId=0xbda5efea9b48
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/generic.cc:30 (ncclTransportRingConnect) Host Calloc Size 4 pointer 0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 0
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eaf636d0
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5efeaac40
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eb1bb440
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected all trees
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5efeaac40
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eb1bb440
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eaf636d0
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected binomial trees
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb5950
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141415da20
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0xfe141411bfe0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0xfe141400dcf0
+dgx-spark:2245254:2245325 [0] NCCL INFO New proxy send connection 4 from local rank 0, transport 2
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=1 op.reqBuff=0xfe141411bfe0 op.respSize=24 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Init res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected to proxy tpRank 0 -> connection 0xfe1414006820
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efeb5950
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe141415da60
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 4 pointer 0xfe141400dcf0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:676 (sharedNetBuffersInit) Host Calloc Size 8 pointer 0xfe141411bfe0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:680 (sharedNetBuffersInit) Host Calloc Size 1232 pointer 0xfe141415daa0
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:695 (sharedNetBuffersInit) Cuda Calloc Size 4194304 pointer 0x21aaa00000 memType 0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=2 op.reqBuff=0xfe141400dcf0 op.respSize=0 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=SharedInit res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO graph/paths.cc:1029 (ncclTopoGetNvbGpus) Host Calloc Size 4 pointer 0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eb1bb440
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eaf636d0
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5efeaac40
+dgx-spark:2245254:2245254 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+dgx-spark:2245254:2245254 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+dgx-spark:2245254:2245254 [0] NCCL INFO   Algorithm   |                            Tree                  |                            Ring                  |                   CollNetDirect                  |
+dgx-spark:2245254:2245254 [0] NCCL INFO   Protocol    |             LL |          LL128 |         Simple |             LL |          LL128 |         Simple |             LL |          LL128 |         Simple |
+dgx-spark:2245254:2245254 [0] NCCL INFO     Broadcast |    -1.0/  -1.0 |    -1.0/  -1.0 |    -1.0/  -1.0 |     9.3/   0.1 |    18.0/   0.2 |    22.4/   0.2 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO        Reduce |    -1.0/  -1.0 |    -1.0/  -1.0 |    -1.0/  -1.0 |     9.3/   0.1 |    18.0/   0.2 |    22.4/   0.2 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO     AllGather |    -1.0/  -1.0 |    -1.0/  -1.0 |    -1.0/  -1.0 |    11.6/   0.2 |    22.5/   0.4 |    22.4/   0.5 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO ReduceScatter |    -1.0/  -1.0 |    -1.0/  -1.0 |    -1.0/  -1.0 |    11.6/   0.2 |    22.5/   0.4 |    22.4/   0.5 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO     AllReduce |    16.8/   0.0 |    31.0/   0.1 |    36.4/   0.1 |    16.6/   0.1 |    31.0/   0.2 |    36.4/   0.2 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO   Algorithm   |                    CollNetChain                  |                            NVLS                  |                        NVLSTree                  |
+dgx-spark:2245254:2245254 [0] NCCL INFO   Protocol    |             LL |          LL128 |         Simple |             LL |          LL128 |         Simple |             LL |          LL128 |         Simple |
+dgx-spark:2245254:2245254 [0] NCCL INFO     Broadcast |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO        Reduce |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO     AllGather |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO ReduceScatter |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO     AllReduce |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |     0.0/   0.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO   Algorithm   |                             PAT                  |
+dgx-spark:2245254:2245254 [0] NCCL INFO   Protocol    |             LL |          LL128 |         Simple |             LL |          LL128 |         Simple |             LL |          LL128 |         Simple |
+dgx-spark:2245254:2245254 [0] NCCL INFO     Broadcast |     0.0/   0.0 |     0.0/   0.0 |    -1.0/  -1.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO        Reduce |     0.0/   0.0 |     0.0/   0.0 |    -1.0/  -1.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO     AllGather |     0.0/   0.0 |     0.0/   0.0 |    17.6/   0.1 |
+dgx-spark:2245254:2245254 [0] NCCL INFO ReduceScatter |     0.0/   0.0 |     0.0/   0.0 |    17.6/   0.1 |
+dgx-spark:2245254:2245254 [0] NCCL INFO     AllReduce |     0.0/   0.0 |     0.0/   0.0 |    -1.0/  -1.0 |
+dgx-spark:2245254:2245254 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 1 p2p channels per peer
+dgx-spark:2245254:2245254 [0] NCCL INFO Rank 0 RMA strides: baseStride 0 userCtxStride 1 defaultUserStride 1 networkRmaSupport 0 (crossNic 1 contiguousRanksPerHost 1 numRmaCtx 1)
+dgx-spark:2245254:2245254 [0] NCCL INFO symmetricSupport 0, cuMemEnable 0, globalGinSupport 0, cuMemGdrSupport 0, contiguousRanksPerHost 1, crossNicSupport 1
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:728 (devCommSetup) Cuda CallocAsync Size 25696 pointer 0x21a8001400 memType 0
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:730 (devCommSetup) Cuda CallocAsync Size 8 pointer 0x21a8007a00 memType 0
+dgx-spark:2245254:2245254 [0] NCCL INFO CC Off, workFifoBytes 1048576
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:781 (devCommSetup) Cuda Host Alloc Size 1048576 pointer 0x21aae00000
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:791 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x32ef08200
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:792 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x32ef18200
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:799 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x32ef28200
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:800 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x32ef38200
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:801 (devCommSetup) Cuda Host Alloc Size 163840 pointer 0x32ef48200
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclCommInitRank comm 0xbda5ebafbd80 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId f01000 commId 0x15167aa2379bfe19 - Init COMPLETE
+dgx-spark:2245254:2245254 [0] NCCL INFO Init timings - ncclCommInitRank: rank 0 nranks 2 total 0.40 (kernels 0.15, alloc 0.04, bootstrap 0.00, allgathers 0.01, topo 0.01, graphs 0.00, connections 0.20, rest 0.00)
+dgx-spark:2245254:2245254 [0] NCCL INFO Send: opCount 0 sendbuff (nil) recvbuff 0x21a8007c00 count 262144 datatype 7 op 0 root 1 comm 0xbda5ebafbd80 [nranks=2] stream (nil)
+dgx-spark:2245254:2245254 [0] NCCL INFO misc/utils.cc:282 (allocateSpilled) memory stack hunk malloc(65536)
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eaf636d0
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5efeaac40
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0xbda5eb1bb440
+dgx-spark:2245254:2245254 [0] NCCL INFO transport.cc:166 (ncclTransportP2pSetup) Host Calloc Size 32768 pointer 0xbda5effcd0a0
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efea92e0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe14141111f0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0xfe141400dcf0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0xfe141405ffe0
+dgx-spark:2245254:2245325 [0] NCCL INFO New proxy send connection 5 from local rank 0, transport 2
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=1 op.reqBuff=0xfe141400dcf0 op.respSize=24 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Init res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Connected to proxy tpRank 0 -> connection 0xfe14140068b8
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe1414111230
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efea92e0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0xfe141400b420
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:759 (sendProxySetup) Host Calloc Size 1600 pointer 0xfe1414111270
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea6510 op.type=3 op.reqBuff=0xfe141400b420 op.respSize=0 done
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Setup res=0
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea6510 matches expected opId=0xbda5efea6510
+dgx-spark:2245254:2245254 [0] NCCL INFO Channel 01/1 : 0[0] -> 1[0] [send] via NET/IB/1/GDRDMA/Shared
+dgx-spark:2245254:2245254 [0] NCCL INFO transport/net.cc:463 (sendConnect) Host Calloc Size 1400 pointer 0xbda5efeacc70
+dgx-spark:2245254:2245254 [0] NCCL INFO sendConnect ncclProxyCallAsync opId=0xbda5efea9a60
+dgx-spark:2245254:2245254 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0xbda5efea92e0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0xfe14141118c0
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 172 pointer 0xfe141400dd50
+dgx-spark:2245254:2245325 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0xfe1414111900
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:885 (sendProxyConnect) Host Calloc Size 4096 pointer 0xfe141405e020
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:905 (ncclIbConnectImpl) Ib Alloc Size 317184 pointer 0xfe1414240000
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the send communicator (comm=0xfe1414240000)
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/connect.cc:931 (ncclIbConnectImpl) Ib Alloc Size 4712 pointer 0xfe1414206000
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Connect res=0
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbSenderQpsCreate: QP created: port=1 dev=1 devName=roceP2p1s0f0 ndevs=2 nmdevs=2 qp_num=565 pkey=0 pd=0xfe1414111e80 oooRq=0
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbConnectImpl: NCCL Dev 1 IbDev 1 Port 1 qp_num 565 mtu 5 GID 5 (0/500C80AFFFF0000) ctsFifoRkey=0x18bcb3 ctsFifoLkey=0x18bcb3
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbConnectImpl: IbDev 1 Port 1 qp_num 565 query_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+dgx-spark:2245254:2245325 [0] NCCL INFO NET/IB: ncclIbSenderQpsToRts: Set ECE: IbDev 1 Port 1 qp_num 565 set_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net.cc:977 (sendProxyConnect) Cuda Host Alloc Size 8192 pointer 0x32ef70200
+dgx-spark:2245254:2245325 [0] NCCL INFO transport/net_ib/reg.cc:24 (ncclIbRegMrDmaBufInternal2) Mem Realloc old size 0, new size 1024 pointer 0xfe141417f880
+dgx-spark:2245254:2245325 [0] NCCL INFO proxyProgressAsync opId=0xbda5efea9a60 op.type=4 op.reqBuff=0xfe141400dd50 op.respSize=1400 done
+dgx-spark:2245254:2245254 [0] NCCL INFO ncclPollProxyResponse Received new opId=0xbda5efea9a60
+dgx-spark:2245254:2245254 [0] NCCL INFO resp.opId=0xbda5efea9a60 matches expected opId=0xbda5efea9a60
+dgx-spark:2245254:2245254 [0] NCCL INFO sendConnect ncclPollProxyResponse opId=0xbda5efea9a60
+dgx-spark:2245254:2245254 [0] NCCL INFO enqueue/enqueue.cc:1064 (addP2pToPlan) Host Calloc Size 8 pointer 0xbda5efea6510
+dgx-spark:2245254:2245327 [0] NCCL INFO proxy.cc:213 (allocateArgs) Host Calloc Size 79151112 pointer 0xfe1406901010
+dgx-spark:2245254:2245254 [0] NCCL INFO comm 0xbda5ebafbd80 rank 0 nRanks 2 cudaDev 0 busId f01000 commId 0x15167aa2379bfe19 - Destroy START
+dgx-spark:2245254:2245254 [0] NCCL INFO init.cc:3289 (commDestroySync) Host Calloc Size 4 pointer 0xbda5ecc666e0
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Close res=0
+dgx-spark:2245254:2245325 [0] NCCL INFO Received and initiated operation=Stop res=0
+dgx-spark:2245254:2245326 [0] NCCL INFO [Proxy Service UDS] exit: stop 1 abortFlag 0
+dgx-spark:2245254:2245254 [0] NCCL INFO MemManager: Destroying (refCount=0)
+dgx-spark:2245254:2245254 [0] NCCL INFO MemManager: Destroyed
+dgx-spark:2245254:2245254 [0] NCCL INFO comm 0xbda5ebafbd80 rank 0 nranks 2 cudaDev 0 busId f01000 commId 0x15167aa2379bfe19 - Destroy COMPLETE
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS handling local termination request
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS terminating a connection with 192.168.30.32<50871>
+dgx-spark:2245254:2245324 [0] NCCL INFO RAS thread terminating
+dgx-spark:2245254:2245254 [0] NCCL INFO ENV/Plugin: Closing env plugin ncclEnvDefault

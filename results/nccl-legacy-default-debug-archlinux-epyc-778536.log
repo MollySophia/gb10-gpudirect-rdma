@@ -1,0 +1,627 @@
+archlinux-epyc:778536:778536 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+archlinux-epyc:778536:778536 [0] NCCL INFO cudaDriverVersion 13050
+archlinux-epyc:778536:778536 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to br0
+archlinux-epyc:778536:778536 [0] NCCL INFO NCCL_SOCKET_IFNAME set to br0
+archlinux-epyc:778536:778536 [0] NCCL INFO Bootstrap: Using br0:192.168.30.32<0>
+archlinux-epyc:778536:778536 [0] NCCL INFO NCCL version 2.32.7+cuda13.5
+archlinux-epyc:778536:778536 [0] NCCL INFO NCCL git version unknown unknown
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:3007 (ncclCommInitRankDev) Host Calloc Size 1202520 pointer 0x562cf1aa6230
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:3008 (ncclCommInitRankDev) Host Calloc Size 4 pointer 0x562cf0f339c0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:3009 (ncclCommInitRankDev) Cuda Host Alloc Size 4 pointer 0x1000be00000
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:3010 (ncclCommInitRankDev) Host Calloc Size 4 pointer 0x562cf0f8af10
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:3034 (ncclCommInitRankDev) Host Calloc Size 128 pointer 0x562cf1bcc9c0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:542 (commAlloc) Host Calloc Size 8 pointer 0x562cf7a595b0
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+archlinux-epyc:778536:778536 [0] NCCL INFO NCCL_SOCKET_IFNAME set by environment to br0
+
+[2026-12-04 02:02:36] archlinux-epyc:778536:778536 [0] misc/ibvwrap.cc:405 (wrap_ibv_query_port_speed) NCCL WARN Call to ibv_query_port_speed failed with error Operation not supported errno 95
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/IB: [0] rocep129s0:uverbs1:1/RoCE provider=None speed=10000 context=0x562cf7ad3cd0 pciPath=/sys/devices/pci0000:80/0000:80:01.1/0000:81:00.0 ar=0 oooRqSize=0
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/IB: [1] rocep65s0f0:uverbs0:1/RoCE provider=Mlx5 speed=200000 context=0x562cf7ad6550 pciPath=/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0 ar=0 oooRqSize=0
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/IB : Made virtual device [0] name=rocep65s0f0 speed=200000 ndevs=1 rail=-1 plane=-1
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/IB : Made virtual device [1] name=rocep129s0 speed=10000 ndevs=1 rail=-1 plane=-1
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/IB : Using [0]rocep65s0f0:1/RoCE [1]rocep129s0:1/RoCE [RO]; OOB br0:192.168.30.32<0>
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net_ib/init.cc:693 (ncclIbInit) Host Calloc Size 4 pointer 0x562cf7acac30
+archlinux-epyc:778536:778536 [0] NCCL INFO Initialized NET plugin IB
+archlinux-epyc:778536:778536 [0] NCCL INFO Assigned NET plugin IB to comm
+archlinux-epyc:778536:778536 [0] NCCL INFO RMA/Plugin: Could not find: libnccl-rma.so
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net_ib/gin.cc:105 (ncclGinIbInitType) Host Calloc Size 4 pointer 0x562cf7acacf0
+archlinux-epyc:778536:778536 [0] NCCL INFO RMA/Plugin: Initialized plugin 
+archlinux-epyc:778536:778536 [0] NCCL INFO RMA/Plugin: Assigned plugin RMA_IB_PROXY to comm
+archlinux-epyc:778536:778536 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net_ib/gin.cc:105 (ncclGinIbInitType) Host Calloc Size 4 pointer 0x562cf7acad30
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net_ib/gin.cc:105 (ncclGinIbInitType) Host Calloc Size 4 pointer 0x562cf7acad70
+archlinux-epyc:778536:778536 [0] NCCL INFO Using network IB
+archlinux-epyc:778536:778536 [0] NCCL INFO mem_manager.cc:37 (ncclMemManagerInit) Host Calloc Size 136 pointer 0x562cf7ace5f0
+archlinux-epyc:778536:778536 [0] NCCL INFO MemManager: Initialized for device 0
+archlinux-epyc:778536:778536 [0] NCCL INFO Loaded NVML from libnvidia-ml.so.1
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:607 (commAlloc) Host Calloc Size 16 pointer 0x562cf7acadf0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:608 (commAlloc) Host Calloc Size 16 pointer 0x562cf7acae30
+archlinux-epyc:778536:778536 [0] NCCL INFO misc/utils.cc:282 (allocateSpilled) memory stack hunk malloc(65536)
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:618 (commAlloc) Host Calloc Size 8 pointer 0x562cf7acae70
+archlinux-epyc:778536:778536 [0] NCCL INFO [Rank 1] ncclCommInitRank comm 0x562cf1aa6230 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId c1000 commId 0x15167aa2379bfe19 - Init START
+archlinux-epyc:778536:778536 [0] NCCL INFO Socket handshake magic 0x564ab9f2fc4b9d6c (built-in default)
+archlinux-epyc:778536:778536 [0] NCCL INFO bootstrap.cc:898 (bootstrapInit) Host Calloc Size 56 pointer 0x562cf1281a20
+archlinux-epyc:778536:778536 [0] NCCL INFO bootstrap.cc:899 (bootstrapInit) Host Calloc Size 104 pointer 0x562cf7b4e410
+archlinux-epyc:778536:778536 [0] NCCL INFO bootstrap.cc:904 (bootstrapInit) Host Calloc Size 16 pointer 0x562cf7acaf30
+archlinux-epyc:778536:778536 [0] NCCL INFO bootstrap.cc:912 (bootstrapInit) Host Calloc Size 56 pointer 0x562cf7b4e480
+archlinux-epyc:778536:778536 [0] NCCL INFO bootstrap.cc:918 (bootstrapInit) Host Calloc Size 112 pointer 0x562cf7b4e4c0
+archlinux-epyc:778536:778536 [0] NCCL INFO RAS network listening socket at 192.168.30.32<50871>
+archlinux-epyc:778536:778536 [0] NCCL INFO RAS client listening socket at ::1<28028>
+archlinux-epyc:778536:778536 [0] NCCL INFO ras/ras.cc:139 (ncclRasCommInit) Mem Realloc old size 0, new size 256 pointer 0x562cf7b50450
+archlinux-epyc:778536:778536 [0] NCCL INFO bootstrap.cc:714 (ringAllInfo) Host Calloc Size 240 pointer 0x562cf7b50560
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS thread started
+archlinux-epyc:778536:778596 [0] NCCL INFO ras/ras.cc:742 (rasGetNewPollEntry) Mem Realloc old size 0, new size 32 pointer 0x7f6f18000950
+archlinux-epyc:778536:778536 [0] NCCL INFO Bootstrap timings total 4.354120 (create 0.000041, send 0.000992, recv 4.350801, ring 0.000301, delay 0.000000)
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1295 (initTransportsRank) Host Calloc Size 552 pointer 0x562cf1404ba0
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS handling local addRanks request (old nRasPeers 0)
+archlinux-epyc:778536:778596 [0] NCCL INFO ras/peers.cc:119 (rasRanksConvertToPeers) Host Calloc Size 128 pointer 0x7f6f18000980
+archlinux-epyc:778536:778596 [0] NCCL INFO ras/peers.cc:235 (rasPeersUpdate) Host Calloc Size 128 pointer 0x7f6f18000a10
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS finished local processing of addRanks request (new nRasPeers 2, nRankPeers 2)
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS peer 0: socket 192.168.30.32<50871>, pid 778536, GPU 0 [this process]
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS peer 1: socket 192.168.30.161<60449>, pid 2245254, GPU 0
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS peersHash 0x9ba018b7314cf687
+archlinux-epyc:778536:778596 [0] NCCL INFO ras/peers.cc:709 (rasLinkReinitConns) Host Calloc Size 32 pointer 0x7f6f18000aa0
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS link 1: opening new primary connection with 192.168.30.161<60449>
+archlinux-epyc:778536:778596 [0] NCCL INFO ras/rasnet.cc:53 (getNewConnEntry) Host Calloc Size 168 pointer 0x7f6f18000ad0
+archlinux-epyc:778536:778596 [0] NCCL INFO ras/rasnet.cc:404 (getNewSockEntry) Host Calloc Size 176 pointer 0x7f6f18000b80
+archlinux-epyc:778536:778536 [0] NCCL INFO CUDA did not report clique information for device 0 (cuDeviceGetCliqueCount returned 801)
+archlinux-epyc:778536:778596 [0] NCCL INFO ras/peers.cc:709 (rasLinkReinitConns) Host Calloc Size 32 pointer 0x7f6f18000c40
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS link -1: calculated existing primary connection with 192.168.30.161<60449>
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.h:84 (xmlAlloc) Host Calloc Size 3610632 pointer 0x7f6f3426c010
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS handling connInitAck from 192.168.30.161<60449> (nack 0)
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS established connection with 192.168.30.161<60449> (sendQ empty, experiencingDelays 0, startRetryTime 0.00s)
+archlinux-epyc:778536:778536 [0] NCCL INFO TOPO/NET : Importing network plugins to topology
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/GIN_IB_GDAKI : GPU Direct RDMA Disabled for HCA 0 'rocep65s0f0'
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep65s0f0 in topo with pciPath=/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0 net=0 gin=1 rma=(null) keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Disabled for HCA 0 'rocep65s0f0'
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep65s0f0 in topo with pciPath=/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0 net=0 gin=(null) rma=1 keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Disabled for HCA 1 'rocep129s0'
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep129s0 in topo with pciPath=/sys/devices/pci0000:80/0000:80:01.1/0000:81:00.0 net=0 gin=(null) rma=1 keep=1 coll=(null) rail=65537 (-1) plane=65536 (-1)
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/IB : GPU Direct RDMA Disabled for HCA 0 'rocep65s0f0'
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep65s0f0 in topo with pciPath=/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0 net=1 gin=(null) rma=(null) keep=1 coll=(null) rail=65536 (-1) plane=65536 (-1)
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/IB : GPU Direct RDMA Disabled for HCA 1 'rocep129s0'
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclTopoPopulateNics : Filled rocep129s0 in topo with pciPath=/sys/devices/pci0000:80/0000:80:01.1/0000:81:00.0 net=1 gin=(null) rma=(null) keep=1 coll=(null) rail=65537 (-1) plane=65536 (-1)
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1699 (ncclTopoMakeVNics) Host Calloc Size 16 pointer 0x562cf7acaf70
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1700 (ncclTopoMakeVNics) Host Calloc Size 8 pointer 0x562cf7acabd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1701 (ncclTopoMakeVNics) Host Calloc Size 256 pointer 0x562cf7b511e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1485 (ncclTopoAutoMerge) Host Calloc Size 16 pointer 0x562cf7ad6380
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0x562cf7b512f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0x562cf7b512f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0x562cf7b512f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1224 (ncclTopoGetPath) Host Calloc Size 4112 pointer 0x562cf7b512f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b512f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b52700
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b53b10
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b52700
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b53b10
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b54f20
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b52700
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b53b10
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/xml.cc:1214 (ncclTopoTrimXmlRec) Host Calloc Size 5120 pointer 0x562cf7b54f20
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:2132 (ncclTopoGetSystem) Host Calloc Size 8 pointer 0x562cf7acabd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:2140 (ncclTopoGetSystem) Host Calloc Size 3610632 pointer 0x7f6f2c48d010
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/topo.cc:1074 (ncclTopoGetSystemFromXml) Host Calloc Size 60626048 pointer 0x7f6f1462e010
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b4f690
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b512f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51340
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51390
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b513e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51430
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51480
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51500
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51580
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51600
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51680
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51700
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51ae0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51b00
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51b40
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51b80
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51bd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51c20
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51c70
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51cc0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51ce0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51d00
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51d20
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51d80
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51de0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51e00
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51e40
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51e90
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51ee0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51f30
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51f90
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51ff0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52050
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b520b0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52110
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52170
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b521d0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52210
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52270
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b522e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52350
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b523c0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52430
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b524a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52520
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b525a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52620
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b526a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52980
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b529a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b529e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52a30
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52a80
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52ad0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52b20
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52b70
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52bd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52c30
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52c90
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52cf0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52d50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52d90
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52df0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52e60
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52ed0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52f40
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52fb0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b53020
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b530a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b53120
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b531a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b53220
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:886 (ncclTopoTrimSystem) Host Calloc Size 4 pointer 0x562cf7b53530
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:887 (ncclTopoTrimSystem) Host Calloc Size 8 pointer 0x562cf7b53550
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51390
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51680
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51580
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51500
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51700
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51600
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51430
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b513e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51340
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b512f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b4f690
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 72 pointer 0x562cf7b51480
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51900
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7acab50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51b00
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52c30
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51de0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7acaf70
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7ad6380
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7aca5c0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7acab90
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51f30
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51160
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51180
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b511a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b511c0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b533a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51a50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51aa0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b53440
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b53460
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b53480
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b534a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b534c0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b534e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51940
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52c50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b525a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52880
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b525e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b519e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52280
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b522f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52b50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52bd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b51790
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b51810
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b524b0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b51850
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52c10
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52700
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52750
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b531a0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b531f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b53240
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b53290
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b532f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52900
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b52960
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 24 pointer 0x562cf7b529c0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:54 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52a20
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52c90
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52cd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52d40
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52db0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52e20
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b52e90
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b51bd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b51c50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b51cd0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b51d50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:79 (ncclTopoSetPaths) Host Calloc Size 48 pointer 0x562cf7b51f90
+archlinux-epyc:778536:778536 [0] NCCL INFO === System : maxBw 12.0 totalBw 12.0 ===
+archlinux-epyc:778536:778536 [0] NCCL INFO CPU/0-0 (1/2/2)
+archlinux-epyc:778536:778536 [0] NCCL INFO + SYS[24.0] - CPU/0-4
+archlinux-epyc:778536:778536 [0] NCCL INFO + SYS[24.0] - CPU/0-2
+archlinux-epyc:778536:778536 [0] NCCL INFO + PCI[12.0] - DEV/0-c1000 (10de2803196e13ec)
+archlinux-epyc:778536:778536 [0] NCCL INFO               + LOC[5000.0] - GPU/0-c1000
+archlinux-epyc:778536:778536 [0] NCCL INFO CPU/0-4 (1/2/2)
+archlinux-epyc:778536:778536 [0] NCCL INFO + PCI[24.0] - NIC/0-4000000041000
+archlinux-epyc:778536:778536 [0] NCCL INFO               + NET[25.0] - GIN/0-0
+archlinux-epyc:778536:778536 [0] NCCL INFO               + NET[25.0] - RMA/0-0
+archlinux-epyc:778536:778536 [0] NCCL INFO               + NET[25.0] - NET/0-0 (0/b2d4f80003f6ceb8/1/25.000000)
+archlinux-epyc:778536:778536 [0] NCCL INFO + SYS[24.0] - CPU/0-0
+archlinux-epyc:778536:778536 [0] NCCL INFO + SYS[24.0] - CPU/0-2
+archlinux-epyc:778536:778536 [0] NCCL INFO CPU/0-2 (1/2/2)
+archlinux-epyc:778536:778536 [0] NCCL INFO + SYS[24.0] - CPU/0-0
+archlinux-epyc:778536:778536 [0] NCCL INFO + SYS[24.0] - CPU/0-4
+archlinux-epyc:778536:778536 [0] NCCL INFO + PCI[6.0] - NIC/0-2000000081000
+archlinux-epyc:778536:778536 [0] NCCL INFO              + NET[1.2] - RMA/0-1
+archlinux-epyc:778536:778536 [0] NCCL INFO              + NET[1.2] - NET/0-1 (0/c21b5300032d1de4/1/1.250000)
+archlinux-epyc:778536:778536 [0] NCCL INFO ==========================================
+archlinux-epyc:778536:778536 [0] NCCL INFO GPU/0-c1000 :GPU/0-c1000 (0/5000.0/LOC) CPU/0-0 (2/12.0/PHB) CPU/0-4 (3/12.0/SYS) CPU/0-2 (3/12.0/SYS) NET/0-0 (5/12.0/SYS) NET/0-1 (5/1.2/SYS) GIN/0-0 (5/12.0/SYS) RMA/0-0 (5/12.0/SYS) RMA/0-1 (5/1.2/SYS) DEV/0-c1000 (1/5000.0/LOC) 
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/0-0 :GPU/0-c1000 (5/12.0/SYS) CPU/0-0 (3/24.0/SYS) CPU/0-4 (2/24.0/PHB) CPU/0-2 (3/24.0/SYS) NET/0-0 (0/5000.0/LOC) NET/0-1 (5/1.2/SYS) GIN/0-0 (2/25.0/LOC) RMA/0-0 (2/25.0/LOC) RMA/0-1 (5/1.2/SYS) DEV/0-c1000 (4/12.0/SYS) 
+archlinux-epyc:778536:778536 [0] NCCL INFO NET/0-1 :GPU/0-c1000 (5/1.2/SYS) CPU/0-0 (3/1.2/SYS) CPU/0-4 (3/1.2/SYS) CPU/0-2 (2/1.2/PHB) NET/0-0 (5/1.2/SYS) NET/0-1 (0/5000.0/LOC) GIN/0-0 (5/1.2/SYS) RMA/0-0 (5/1.2/SYS) RMA/0-1 (2/1.2/LOC) DEV/0-c1000 (4/1.2/SYS) 
+archlinux-epyc:778536:778536 [0] NCCL INFO GIN/0-0 :GPU/0-c1000 (5/12.0/SYS) CPU/0-0 (3/24.0/SYS) CPU/0-4 (2/24.0/PHB) CPU/0-2 (3/24.0/SYS) NET/0-0 (2/25.0/LOC) NET/0-1 (5/1.2/SYS) GIN/0-0 (0/5000.0/LOC) RMA/0-0 (2/25.0/LOC) RMA/0-1 (5/1.2/SYS) DEV/0-c1000 (4/12.0/SYS) 
+archlinux-epyc:778536:778536 [0] NCCL INFO RMA/0-0 :GPU/0-c1000 (5/12.0/SYS) CPU/0-0 (3/24.0/SYS) CPU/0-4 (2/24.0/PHB) CPU/0-2 (3/24.0/SYS) NET/0-0 (2/25.0/LOC) NET/0-1 (5/1.2/SYS) GIN/0-0 (2/25.0/LOC) RMA/0-0 (0/5000.0/LOC) RMA/0-1 (5/1.2/SYS) DEV/0-c1000 (4/12.0/SYS) 
+archlinux-epyc:778536:778536 [0] NCCL INFO RMA/0-1 :GPU/0-c1000 (5/1.2/SYS) CPU/0-0 (3/1.2/SYS) CPU/0-4 (3/1.2/SYS) CPU/0-2 (2/1.2/PHB) NET/0-0 (5/1.2/SYS) NET/0-1 (2/1.2/LOC) GIN/0-0 (5/1.2/SYS) RMA/0-0 (5/1.2/SYS) RMA/0-1 (0/5000.0/LOC) DEV/0-c1000 (4/1.2/SYS) 
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is 0-7,64-71. (GPU affinity = 0-7,64-71 ; CPU affinity = 0-127).
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:1096 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0x562cf7b521f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:1108 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0x562cf7b535e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:1331 (ncclTopoCompute) Host Calloc Size 164928 pointer 0x562cf7b53600
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:623 (ncclTopoSelectNetsCacheCreate) Host Calloc Size 416 pointer 0x562cf7b7ba50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0x562cf7b521f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0x562cf7b7bc00
+archlinux-epyc:778536:778536 [0] NCCL INFO Pattern 4, crossNic 0, nChannels 1, bw 12.000000/12.000000, type LOC/SYS, sameChannels 1
+archlinux-epyc:778536:778536 [0] NCCL INFO  0 : NET/0-0 GPU/0-c1000 NET/0-0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:1096 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0x562cf7b7bc00
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:1108 (ncclTopoSplitNvLink) Host Calloc Size 4 pointer 0x562cf7b521f0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:1331 (ncclTopoCompute) Host Calloc Size 164928 pointer 0x562cf7b7bc40
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:623 (ncclTopoSelectNetsCacheCreate) Host Calloc Size 416 pointer 0x562cf7b7ba50
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0x562cf7b7bc00
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/search.cc:649 (ncclTopoSelectNets) Host Calloc Size 8 pointer 0x562cf7b535e0
+archlinux-epyc:778536:778536 [0] NCCL INFO Pattern 3, crossNic 0, nChannels 1, bw 24.000000/12.000000, type LOC/SYS, sameChannels 1
+archlinux-epyc:778536:778536 [0] NCCL INFO  0 : NET/0-0 GPU/0-c1000 NET/0-0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1552 (initTransportsRank) Host Calloc Size 4656 pointer 0x562cf7b53640
+archlinux-epyc:778536:778536 [0] NCCL INFO Rank 1: 2 Net devices
+archlinux-epyc:778536:778536 [0] NCCL INFO Rank 1: 0 CollNet devices
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1602 (initTransportsRank) Host Calloc Size 8 pointer 0x562cf7b535e0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1603 (initTransportsRank) Host Calloc Size 8 pointer 0x562cf7b7bc00
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1604 (initTransportsRank) Host Calloc Size 8 pointer 0x562cf7b521f0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1703 (initTransportsRank) Host Calloc Size 32 pointer 0x562cf7b535b0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1704 (initTransportsRank) Host Calloc Size 8 pointer 0x562cf7b7bc20
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1713 (initTransportsRank) Host Calloc Size 4 pointer 0x562cf7b54880
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1713 (initTransportsRank) Host Calloc Size 4 pointer 0x562cf7b548a0
+archlinux-epyc:778536:778536 [0] NCCL INFO comm 0x562cf1aa6230 rank 1 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1753 (initTransportsRank) Host Calloc Size 16 pointer 0x562cf7b548c0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1799 (initTransportsRank) Host Calloc Size 512 pointer 0x562cf7b548e0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:410 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b54af0
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:411 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b54d00
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:412 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b54f10
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:413 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b55120
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:414 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b55330
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:415 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b55540
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:416 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b55750
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/connect.cc:417 (ncclTopoPostset) Host Calloc Size 512 pointer 0x562cf7b55960
+archlinux-epyc:778536:778536 [0] NCCL INFO Tree 0 : 0 -> 1 -> -1/-1/-1
+archlinux-epyc:778536:778536 [0] NCCL INFO Tree 1 : -1 -> 1 -> 0/-1/-1
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/rings.cc:33 (ncclBuildRings) Host Calloc Size 8 pointer 0x562cf7b55b70
+archlinux-epyc:778536:778536 [0] NCCL INFO Ring 00 : 0 -> 1 -> 0
+archlinux-epyc:778536:778536 [0] NCCL INFO Ring 01 : 0 -> 1 -> 0
+archlinux-epyc:778536:778536 [0] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] 0/-1/-1->1->-1
+archlinux-epyc:778536:778536 [0] NCCL INFO P2P Chunksize set to 131072
+archlinux-epyc:778536:778536 [0] NCCL INFO Simple Buffer Size set to 4194304
+archlinux-epyc:778536:778536 [0] NCCL INFO Tuning P2P operations with maxP2pPeers = 2
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1836 (initTransportsRank) Host Calloc Size 4 pointer 0x562cf7b55b70
+archlinux-epyc:778536:778536 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+archlinux-epyc:778536:778536 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 0 isAllCudaP2p 1
+archlinux-epyc:778536:778536 [0] NCCL INFO UDS: Creating service thread comm 0x562cf1aa6230 rank 1
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1855 (initTransportsRank) Host Calloc Size 96 pointer 0x562cf7b55f10
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1134 (ncclP2pSchedule) Host Calloc Size 8 pointer 0x562cf7b55ef0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1135 (ncclP2pSchedule) Host Calloc Size 8 pointer 0x562cf7b55fb0
+archlinux-epyc:778536:778598 [0] NCCL INFO [Proxy Service] Device 0 CPU core 2
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:1156 (ncclP2pSchedule) Host Calloc Size 12 pointer 0x562cf7b55fd0
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:102 (initChannel) Host Calloc Size 1872 pointer 0x562cf7b55ff0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1822 (ncclProxyService) Host Calloc Size 1168 pointer 0x7f6f100009e0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1823 (ncclProxyService) Host Calloc Size 19720 pointer 0x7f6f10000e80
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1824 (ncclProxyService) Host Calloc Size 1168 pointer 0x7f6f10005b90
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1825 (ncclProxyService) Host Calloc Size 584 pointer 0x7f6f10006030
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy listening socket at 192.168.30.32<49389>
+archlinux-epyc:778536:778599 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 67
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:113 (initChannel) Cuda CallocAsync Size 1216 pointer 0xaf0000000 memType 2
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:117 (initChannel) Cuda CallocAsync Size 32 pointer 0xaf0200000 memType 2
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:119 (initChannel) Host Calloc Size 32 pointer 0x562cf7b55f80
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:129 (initChannel) Cuda CallocAsync Size 8 pointer 0xaf0400000 memType 2
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:102 (initChannel) Host Calloc Size 1872 pointer 0x562cf7b5abb0
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:113 (initChannel) Cuda CallocAsync Size 1216 pointer 0xaf0600000 memType 2
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:117 (initChannel) Cuda CallocAsync Size 32 pointer 0xaf0800000 memType 2
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:119 (initChannel) Host Calloc Size 32 pointer 0x562cf7b5e2b0
+archlinux-epyc:778536:778536 [0] NCCL INFO channel.cc:129 (initChannel) Cuda CallocAsync Size 8 pointer 0xaf0a00000 memType 2
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b29990
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fae0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fef0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:166 (ncclTransportP2pSetup) Host Calloc Size 32768 pointer 0x562cf7b60300
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:1198 (ncclProxyConnect) Host Calloc Size 208 pointer 0x562cf7b68330
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:1199 (ncclProxyConnect) Host Calloc Size 64 pointer 0x562cf7b68410
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:1200 (ncclProxyConnect) Host Calloc Size 16 pointer 0x562cf7b68310
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0x7f6f100062c0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0x7f6f10006610
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1083 (ncclProxyNewConnection) Mem Realloc old size 0, new size 8 pointer 0x7f6f10006630
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1084 (ncclProxyNewConnection) Host Calloc Size 19456 pointer 0x7f6f10006650
+archlinux-epyc:778536:778598 [0] NCCL INFO os/linux.cc:820 (ncclOsShmOpen) Allocated 73138860 bytes of shared memory in /dev/shm/nccl-HNRUZr
+archlinux-epyc:778536:778598 [0] NCCL INFO os/linux.cc:768 (ncclOsShmHandleInit) SHM path string Size 21 pointer 0x7f6f1000b2a0
+archlinux-epyc:778536:778598 [0] NCCL INFO New proxy recv connection 0 from local rank 0, transport 2
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=1 op.reqBuff=0x7f6f100062c0 op.respSize=24 done
+archlinux-epyc:778536:778605 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 3
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Init res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected to proxy tpRank 1 -> connection 0x7f6f10006650
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0x7f6f100062e0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 128 pointer 0x7f6f1000b480
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:800 (recvProxySetup) Host Calloc Size 1624 pointer 0x7f6f1000b510
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:679 (ncclIbListen) Host Calloc Size 120 pointer 0x7f6f1000bb70
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=3 op.reqBuff=0x7f6f100062e0 op.respSize=128 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Setup res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [receive] via NET/IB/0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0x7f6f10006610
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0x7f6f100062c0
+archlinux-epyc:778536:778598 [0] NCCL INFO New proxy recv connection 1 from local rank 0, transport 2
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=1 op.reqBuff=0x7f6f10006610 op.respSize=24 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Init res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected to proxy tpRank 1 -> connection 0x7f6f100066e8
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0x7f6f100062e0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 128 pointer 0x7f6f1000b480
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:800 (recvProxySetup) Host Calloc Size 1624 pointer 0x7f6f1000bc20
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:679 (ncclIbListen) Host Calloc Size 120 pointer 0x7f6f1000c280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=3 op.reqBuff=0x7f6f100062e0 op.respSize=128 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Setup res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [receive] via NET/IB/0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0x7f6f100062c0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0x7f6f10006610
+archlinux-epyc:778536:778598 [0] NCCL INFO New proxy send connection 2 from local rank 0, transport 2
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=1 op.reqBuff=0x7f6f100062c0 op.respSize=24 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Init res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected to proxy tpRank 1 -> connection 0x7f6f10006780
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0x7f6f100062e0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:759 (sendProxySetup) Host Calloc Size 1600 pointer 0x7f6f1000c300
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=3 op.reqBuff=0x7f6f100062e0 op.respSize=0 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [send] via NET/IB/0
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Setup res=0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0x7f6f10006610
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0x7f6f100062c0
+archlinux-epyc:778536:778598 [0] NCCL INFO New proxy send connection 3 from local rank 0, transport 2
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=1 op.reqBuff=0x7f6f10006610 op.respSize=24 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Init res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected to proxy tpRank 1 -> connection 0x7f6f10006818
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0x7f6f100062e0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:759 (sendProxySetup) Host Calloc Size 1600 pointer 0x7f6f1000c950
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=3 op.reqBuff=0x7f6f100062e0 op.respSize=0 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [send] via NET/IB/0
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Setup res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net.cc:463 (sendConnect) Host Calloc Size 1400 pointer 0x562cf7b68570
+archlinux-epyc:778536:778536 [0] NCCL INFO sendConnect ncclProxyCallAsync opId=0x562cf7b55ff0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f10006280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 172 pointer 0x7f6f1000cfa0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b5fab0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0x7f6f1000d060
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net.cc:574 (recvConnect) Host Calloc Size 1400 pointer 0x562cf7b69070
+archlinux-epyc:778536:778536 [0] NCCL INFO recvConnect ncclProxyCallAsync opId=0x562cf7b561c0 &recv->proxyConn=0x562cf7b561d0 connectInfo=0x562cf7b60500
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b695f0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net.cc:463 (sendConnect) Host Calloc Size 1400 pointer 0x562cf7b69ba0
+archlinux-epyc:778536:778536 [0] NCCL INFO sendConnect ncclProxyCallAsync opId=0x562cf7b5abb0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b6a120
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net.cc:574 (recvConnect) Host Calloc Size 1400 pointer 0x562cf7b6a6d0
+archlinux-epyc:778536:778536 [0] NCCL INFO recvConnect ncclProxyCallAsync opId=0x562cf7b5ad80 &recv->proxyConn=0x562cf7b5ad90 connectInfo=0x562cf7b60600
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b6ac50
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:905 (ncclIbConnectImpl) Ib Alloc Size 317184 pointer 0x7f6f1000e000
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the send communicator (comm=0x7f6f1000e000)
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:931 (ncclIbConnectImpl) Ib Alloc Size 4712 pointer 0x7f6f1005d000
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Connect res=0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000d5e0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 48 pointer 0x7f6f1000d620
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0x7f6f1000d660
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1472 (ncclIbAcceptImpl) Host Calloc Size 24 pointer 0x7f6f100062c0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1491 (ncclIbAcceptImpl) Ib Alloc Size 338624 pointer 0x7f6f10060000
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the recv communicator (comm=0x7f6f10060000)
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbRecvCommInit: Receive work requests will be posted on-demand
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1503 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0x7f6f100b4000
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Connect res=0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000dbe0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 172 pointer 0x7f6f1000dc20
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0x7f6f1005f010
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:905 (ncclIbConnectImpl) Ib Alloc Size 317184 pointer 0x7f6f100b7000
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the send communicator (comm=0x7f6f100b7000)
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:931 (ncclIbConnectImpl) Ib Alloc Size 4712 pointer 0x7f6f10106000
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Connect res=0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000dce0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 48 pointer 0x7f6f1000dd20
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0x7f6f1005f590
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1472 (ncclIbAcceptImpl) Host Calloc Size 24 pointer 0x7f6f10006610
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1491 (ncclIbAcceptImpl) Ib Alloc Size 338624 pointer 0x7f6f10109000
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the recv communicator (comm=0x7f6f10109000)
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbRecvCommInit: Receive work requests will be posted on-demand
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1503 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0x7f6f1015d000
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Connect res=0
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbSenderQpsCreate: QP created: port=1 dev=0 devName=rocep65s0f0 ndevs=2 nmdevs=2 qp_num=1789 pkey=0 pd=0x7f6f1000dd60 oooRq=0
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbConnectImpl: NCCL Dev 0 IbDev 0 Port 1 qp_num 1789 mtu 5 GID 3 (0/200C80AFFFF0000) ctsFifoRkey=0x1803c3 ctsFifoLkey=0x1803c3
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbConnectImpl: IbDev 0 Port 1 qp_num 1789 query_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbReceiverQpsCreateToRts: QP created: port=1 dev=0 devName=rocep65s0f0 ndevs=2 nmdevs=2 qp_num=1790 pkey=0 pd=0x7f6f1000dd60 oooRq=0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1733 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0x7f6f100b4000
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbSenderQpsToRts: Set ECE: IbDev 0 Port 1 qp_num 1789 set_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:977 (sendProxyConnect) Cuda Host Alloc Size 9641984 pointer 0xaf0c00000
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/reg.cc:24 (ncclIbRegMrDmaBufInternal2) Mem Realloc old size 0, new size 1024 pointer 0x7f6f101b41d0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b55ff0 op.type=4 op.reqBuff=0x7f6f1000cfa0 op.respSize=1400 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b55ff0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b55ff0 matches expected opId=0x562cf7b55ff0
+archlinux-epyc:778536:778536 [0] NCCL INFO sendConnect ncclPollProxyResponse opId=0x562cf7b55ff0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:1157 (recvProxyConnect) Cuda Host Alloc Size 9641984 pointer 0xaf1600000
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b561c0 op.type=4 op.reqBuff=0x7f6f1000d620 op.respSize=1400 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b561c0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b561c0 matches expected opId=0x562cf7b561c0
+archlinux-epyc:778536:778536 [0] NCCL INFO recvConnect ncclPollProxyResponse opId=0x562cf7b561c0
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbSenderQpsCreate: QP created: port=1 dev=0 devName=rocep65s0f0 ndevs=2 nmdevs=2 qp_num=1791 pkey=0 pd=0x7f6f1000dd60 oooRq=0
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbConnectImpl: NCCL Dev 0 IbDev 0 Port 1 qp_num 1791 mtu 5 GID 3 (0/200C80AFFFF0000) ctsFifoRkey=0x1826e5 ctsFifoLkey=0x1826e5
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbConnectImpl: IbDev 0 Port 1 qp_num 1791 query_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbReceiverQpsCreateToRts: QP created: port=1 dev=0 devName=rocep65s0f0 ndevs=2 nmdevs=2 qp_num=1792 pkey=0 pd=0x7f6f1000dd60 oooRq=0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1733 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0x7f6f1015d000
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbSenderQpsToRts: Set ECE: IbDev 0 Port 1 qp_num 1791 set_ece={supported=1, vendor_id=0x15b3, options=0x30000002, comp_mask=0x0}
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:977 (sendProxyConnect) Cuda Host Alloc Size 9641984 pointer 0xaf2000000
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b5abb0 op.type=4 op.reqBuff=0x7f6f1000dc20 op.respSize=1400 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b5abb0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b5abb0 matches expected opId=0x562cf7b5abb0
+archlinux-epyc:778536:778536 [0] NCCL INFO sendConnect ncclPollProxyResponse opId=0x562cf7b5abb0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:1157 (recvProxyConnect) Cuda Host Alloc Size 9641984 pointer 0xaf2a00000
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b5ad80 op.type=4 op.reqBuff=0x7f6f1000dd20 op.respSize=1400 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b5ad80
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b5ad80 matches expected opId=0x562cf7b5ad80
+archlinux-epyc:778536:778536 [0] NCCL INFO recvConnect ncclPollProxyResponse opId=0x562cf7b5ad80
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/generic.cc:30 (ncclTransportRingConnect) Host Calloc Size 4 pointer 0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fae0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fef0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b29990
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected all trees
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fef0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b29990
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fae0
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected binomial trees
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000dce0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0x7f6f1019bfd0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0x7f6f101e3fd0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b6ac50
+archlinux-epyc:778536:778598 [0] NCCL INFO New proxy send connection 4 from local rank 0, transport 2
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=1 op.reqBuff=0x7f6f1019bfd0 op.respSize=24 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Init res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected to proxy tpRank 1 -> connection 0x7f6f100068b0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000dce0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 4 pointer 0x7f6f101d68f0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b6ac50
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:676 (sharedNetBuffersInit) Host Calloc Size 8 pointer 0x7f6f101d6910
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:680 (sharedNetBuffersInit) Host Calloc Size 1232 pointer 0x7f6f101d6930
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/p2p.cc:264 (ncclP2pAllocateShareableBuffer) Allocated shareable buffer 0xaf3400000 size 4194304 ipcDesc 0x7f6f101d6950
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b68460 op.type=2 op.reqBuff=0x7f6f101d68f0 op.respSize=0 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b68460
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=SharedInit res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b68460 matches expected opId=0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO graph/paths.cc:1029 (ncclTopoGetNvbGpus) Host Calloc Size 4 pointer 0x562cf7b68460
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b29990
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fae0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fef0
+archlinux-epyc:778536:778536 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+archlinux-epyc:778536:778536 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+archlinux-epyc:778536:778536 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 1 p2p channels per peer
+archlinux-epyc:778536:778536 [0] NCCL INFO Rank 1 RMA strides: baseStride 0 userCtxStride 1 defaultUserStride 1 networkRmaSupport 0 (crossNic 1 contiguousRanksPerHost 1 numRmaCtx 1)
+archlinux-epyc:778536:778536 [0] NCCL INFO symmetricSupport 0, cuMemEnable 1, globalGinSupport 0, cuMemGdrSupport 0, contiguousRanksPerHost 1, crossNicSupport 1
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:728 (devCommSetup) Cuda CallocAsync Size 25696 pointer 0xaf3800000 memType 0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:730 (devCommSetup) Cuda CallocAsync Size 8 pointer 0xaf3a00000 memType 0
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:781 (devCommSetup) Cuda Host Alloc Size 1048576 pointer 0x1000be00200
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:791 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x1000bf00200
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:792 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x1000bf10200
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:799 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x1000bf20200
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:800 (devCommSetup) Cuda Host Alloc Size 65536 pointer 0x1000bf30200
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:801 (devCommSetup) Cuda Host Alloc Size 163840 pointer 0x1000bf40200
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclCommInitRank comm 0x562cf1aa6230 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId c1000 commId 0x15167aa2379bfe19 - Init COMPLETE
+archlinux-epyc:778536:778536 [0] NCCL INFO Init timings - ncclCommInitRank: rank 1 nranks 2 total 4.84 (kernels 0.24, alloc 0.03, bootstrap 4.35, allgathers 0.00, topo 0.01, graphs 0.00, connections 0.20, rest 0.00)
+archlinux-epyc:778536:778536 [0] NCCL INFO Recv: opCount 0 sendbuff (nil) recvbuff 0xaf3e00000 count 262144 datatype 7 op 0 root 0 comm 0x562cf1aa6230 [nranks=2] stream (nil)
+archlinux-epyc:778536:778536 [0] NCCL INFO misc/utils.cc:282 (allocateSpilled) memory stack hunk malloc(65536)
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:140 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fae0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:141 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b5fef0
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:142 (ncclTransportP2pSetup) Host Calloc Size 1024 pointer 0x562cf7b29990
+archlinux-epyc:778536:778536 [0] NCCL INFO transport.cc:166 (ncclTransportP2pSetup) Host Calloc Size 32768 pointer 0x562cf7c7bc50
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000dce0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 20 pointer 0x7f6f101d68f0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 24 pointer 0x7f6f10168990
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b69b70
+archlinux-epyc:778536:778598 [0] NCCL INFO New proxy recv connection 5 from local rank 0, transport 2
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b6a650 op.type=1 op.reqBuff=0x7f6f101d68f0 op.respSize=24 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b6a650
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Init res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b6a650 matches expected opId=0x562cf7b6a650
+archlinux-epyc:778536:778536 [0] NCCL INFO Connected to proxy tpRank 1 -> connection 0x7f6f10006948
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000dce0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 40 pointer 0x7f6f101e3fd0
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b69b70
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 128 pointer 0x7f6f1000b480
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:800 (recvProxySetup) Host Calloc Size 1624 pointer 0x7f6f100b5fd0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:679 (ncclIbListen) Host Calloc Size 120 pointer 0x7f6f1000c280
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b6a650 op.type=3 op.reqBuff=0x7f6f101e3fd0 op.respSize=128 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b6a650
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Setup res=0
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b6a650 matches expected opId=0x562cf7b6a650
+archlinux-epyc:778536:778536 [0] NCCL INFO Channel 01/1 : 0[0] -> 1[0] [receive] via NET/IB/0/Shared
+archlinux-epyc:778536:778536 [0] NCCL INFO transport/net.cc:574 (recvConnect) Host Calloc Size 1400 pointer 0x562cf7b7b240
+archlinux-epyc:778536:778536 [0] NCCL INFO recvConnect ncclProxyCallAsync opId=0x562cf7b5ae68 &recv->proxyConn=0x562cf7b5ae78 connectInfo=0x562cf7c7bc50
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1712 (proxyServiceInitOp) Host Calloc Size 56 pointer 0x7f6f1000dce0
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1736 (proxyServiceInitOp) Host Calloc Size 48 pointer 0x7f6f101d6e10
+archlinux-epyc:778536:778536 [0] NCCL INFO proxy.cc:99 (expectedProxyResponseEnqueue) Host Calloc Size 40 pointer 0x562cf7b69b70
+archlinux-epyc:778536:778598 [0] NCCL INFO proxy.cc:1757 (proxyServiceInitOp) Host Calloc Size 1400 pointer 0x7f6f101689b0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:1073 (recvProxyConnect) Host Calloc Size 4096 pointer 0x7f6f1005e020
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1472 (ncclIbAcceptImpl) Host Calloc Size 24 pointer 0x7f6f10168990
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1491 (ncclIbAcceptImpl) Ib Alloc Size 338624 pointer 0x7f6f10240000
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the recv communicator (comm=0x7f6f10240000)
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbRecvCommInit: Receive work requests will be posted on-demand
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1503 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0x7f6f1015d000
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Connect res=0
+archlinux-epyc:778536:778598 [0] NCCL INFO NET/IB: ncclIbReceiverQpsCreateToRts: QP created: port=1 dev=0 devName=rocep65s0f0 ndevs=2 nmdevs=2 qp_num=1793 pkey=0 pd=0x7f6f1000dd60 oooRq=0
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net_ib/connect.cc:1733 (ncclIbAcceptImpl) Ib Alloc Size 4712 pointer 0x7f6f1015d000
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:699 (sharedNetBuffersInit) Cuda Host Alloc Size 4194304 pointer 0xaf4000000
+archlinux-epyc:778536:778598 [0] NCCL INFO transport/net.cc:1157 (recvProxyConnect) Cuda Host Alloc Size 8192 pointer 0x1000bf68200
+archlinux-epyc:778536:778598 [0] NCCL INFO proxyProgressAsync opId=0x562cf7b5ae68 op.type=4 op.reqBuff=0x7f6f101d6e10 op.respSize=1400 done
+archlinux-epyc:778536:778536 [0] NCCL INFO ncclPollProxyResponse Received new opId=0x562cf7b5ae68
+archlinux-epyc:778536:778536 [0] NCCL INFO resp.opId=0x562cf7b5ae68 matches expected opId=0x562cf7b5ae68
+archlinux-epyc:778536:778536 [0] NCCL INFO recvConnect ncclPollProxyResponse opId=0x562cf7b5ae68
+archlinux-epyc:778536:778536 [0] NCCL INFO enqueue/enqueue.cc:1064 (addP2pToPlan) Host Calloc Size 8 pointer 0x562cf7b6a650
+archlinux-epyc:778536:778605 [0] NCCL INFO proxy.cc:213 (allocateArgs) Host Calloc Size 79151112 pointer 0x7f6efa901010
+archlinux-epyc:778536:778536 [0] NCCL INFO comm 0x562cf1aa6230 rank 1 nRanks 2 cudaDev 0 busId c1000 commId 0x15167aa2379bfe19 - Destroy START
+archlinux-epyc:778536:778536 [0] NCCL INFO init.cc:3289 (commDestroySync) Host Calloc Size 4 pointer 0x562cf7b62270
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Stop res=0
+archlinux-epyc:778536:778598 [0] NCCL INFO Received and initiated operation=Close res=0
+archlinux-epyc:778536:778599 [0] NCCL INFO [Proxy Service UDS] exit: stop 1 abortFlag 0
+archlinux-epyc:778536:778536 [0] NCCL INFO MemManager: Destroying (refCount=0)
+archlinux-epyc:778536:778536 [0] NCCL INFO MemManager: Destroyed
+archlinux-epyc:778536:778536 [0] NCCL INFO comm 0x562cf1aa6230 rank 1 nranks 2 cudaDev 0 busId c1000 commId 0x15167aa2379bfe19 - Destroy COMPLETE
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS handling local termination request
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS terminating a connection with 192.168.30.161<60449>
+archlinux-epyc:778536:778596 [0] NCCL INFO RAS thread terminating
+archlinux-epyc:778536:778536 [0] NCCL INFO ENV/Plugin: Closing env plugin ncclEnvDefault

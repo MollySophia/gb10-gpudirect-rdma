@@ -8,7 +8,8 @@ CPPFLAGS := -I$(CUDA_HOME)/include -Isrc -Ikernel
 CXXFLAGS := -O2 -Wall -Wextra -std=c++17
 
 .PHONY: all module clean
-all: $(BUILD)/selftest $(BUILD)/benchmark $(BUILD)/server $(BUILD)/cpu_free $(BUILD)/push_server
+all: $(BUILD)/selftest $(BUILD)/benchmark $(BUILD)/server $(BUILD)/cpu_free $(BUILD)/push_server \
+	$(BUILD)/libgb10_interpose.so
 
 module:
 	$(MAKE) -C kernel
@@ -21,10 +22,14 @@ $(BUILD)/discard_l2.ptx: src/discard_l2.cu | $(BUILD)
 	sed -i 's/^\.version .*/.version 7.4/' $@
 
 $(BUILD)/selftest: src/user_probe.c src/rdma_selftest.c src/discard_l2.c src/capture.c \
-		$(BUILD)/discard_l2.ptx | $(BUILD)
+		$(BUILD)/standard_reg.o $(BUILD)/export.o $(BUILD)/discard_l2.ptx | $(BUILD)
 	$(CC) -D_GNU_SOURCE -O2 -Wall -Wextra $(CPPFLAGS) \
 		src/user_probe.c src/rdma_selftest.c src/discard_l2.c src/capture.c \
-		-o $@ -L/usr/lib/aarch64-linux-gnu -lcuda -libverbs -ldl
+		$(BUILD)/standard_reg.o $(BUILD)/export.o \
+		-o $@ -L/usr/lib/aarch64-linux-gnu -lcuda -libverbs -ldl -lstdc++
+
+$(BUILD)/standard_reg.o: src/standard_reg.cpp src/standard_reg.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -fPIC -c $< -o $@
 
 $(BUILD)/rdma.o: src/rdma.cpp src/rdma.h | $(BUILD)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
@@ -36,13 +41,16 @@ $(BUILD)/server: $(BUILD)/server.o $(BUILD)/rdma.o
 	$(CXX) $^ -o $@ -libverbs
 
 $(BUILD)/capture.o: src/capture.c | $(BUILD)
-	$(CC) $(CPPFLAGS) -O2 -Wall -Wextra -c $< -o $@
+	$(CC) $(CPPFLAGS) -O2 -Wall -Wextra -fPIC -c $< -o $@
+
+$(BUILD)/libgb10_interpose.so: $(BUILD)/capture.o
+	$(CC) -shared $^ -o $@ -ldl
 
 $(BUILD)/export.o: src/export.c kernel/gb10_uapi.h | $(BUILD)
-	$(CC) $(CPPFLAGS) -O2 -Wall -Wextra -c $< -o $@
+	$(CC) $(CPPFLAGS) -O2 -Wall -Wextra -fPIC -c $< -o $@
 
 $(BUILD)/discard_l2.o: src/discard_l2.c | $(BUILD)
-	$(CC) $(CPPFLAGS) -O2 -Wall -Wextra -c $< -o $@
+	$(CC) $(CPPFLAGS) -O2 -Wall -Wextra -fPIC -c $< -o $@
 
 $(BUILD)/benchmark.o: src/benchmark.cu src/rdma.h | $(BUILD)
 	$(NVCC) $(CPPFLAGS) -std=c++17 -O3 -arch=sm_121a -c $< -o $@

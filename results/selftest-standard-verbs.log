@@ -1,0 +1,22 @@
+RM allocation class=0x3e object=0x5c00008c
+cuInit: 0
+cuDeviceGet: 0
+cuCtxCreate: 0
+cuMemAlloc: rc=0 ptr=0x32ee00000 client=0xc1d00d41 memory=0x5c00008c
+cuMemsetD32: 0
+cuMemGetHandleForAddressRange: rc=0 dma_fd=32
+CPU mmap before L2 synchronization: first=0 (GPU memset was 0x5a)
+device=rocep1s0f0 ibv_reg_mr=success errno=0
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: 0
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+device=roceP2p1s0f0 ibv_reg_mr=success errno=0
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: 0
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+CPU direct read: 2097152 bytes verified
+CPU direct write (L2 discard) + CUDA readback: 2097152 bytes verified

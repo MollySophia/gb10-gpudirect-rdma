@@ -15,9 +15,9 @@ typedef struct {
     uint32_t status;
 } nvos21_params;
 
-static uint32_t captured_client;
-static uint32_t captured_memory;
-static int capture_enabled;
+static _Thread_local uint32_t captured_client;
+static _Thread_local uint32_t captured_memory;
+static _Thread_local int capture_enabled;
 static int (*real_ioctl)(int, unsigned long, ...);
 
 void gpudirect_capture_alloc(int enabled)
@@ -68,8 +68,10 @@ int ioctl(int fd, unsigned long request, ...)
             captured_client = p->root;
         if (!p->status && capture_enabled) {
             fprintf(stderr, "RM allocation class=%#x object=%#x\n", p->klass, p->object);
-            if (p->klass == 0x3e)
+            if (p->klass == 0x3e) {
+                captured_client = p->root;
                 captured_memory = p->object;
+            }
         }
     }
     return rc;

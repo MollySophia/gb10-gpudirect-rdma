@@ -69,8 +69,6 @@ struct gb10_rm_api {
 };
 
 static struct gb10_rm_api rm;
-static struct gb10_mapping *g_map;
-static DEFINE_MUTEX(g_map_lock);
 
 static void *gb10_lookup_symbol(const char *name)
 {
@@ -267,10 +265,6 @@ static void gb10_release(struct dma_buf *buf)
     if (!map)
         return;
     gb10_release_resources(map);
-    mutex_lock(&g_map_lock);
-    if (g_map == map)
-        g_map = NULL;
-    mutex_unlock(&g_map_lock);
     kfree(map);
     module_put(THIS_MODULE);
 }
@@ -380,13 +374,6 @@ static long gb10_ioctl_map(struct gb10_map_request *req)
     nv_memory_type_t memory_type = NV_MEMORY_TYPE_SYSTEM;
     NV_STATUS status;
     long rc = 0;
-
-    mutex_lock(&g_map_lock);
-    if (g_map) {
-        mutex_unlock(&g_map_lock);
-        return -EBUSY;
-    }
-    mutex_unlock(&g_map_lock);
 
     if (!req->length || (req->gpu_va & 0xffff) || (req->length & 0xffff) ||
         !req->client || !req->memory)
@@ -502,9 +489,6 @@ static long gb10_ioctl_map(struct gb10_map_request *req)
         return rc;
     }
 
-    mutex_lock(&g_map_lock);
-    g_map = map;
-    mutex_unlock(&g_map_lock);
     req->dma_fd = map->fd;
     req->stage = 0;
     req->rm_status = NV_OK;

@@ -1,0 +1,2 @@
+NCCL version 2.32.7+cuda13.0
+nccl_bench,rank,0,rc,0,cuda_rc,0,bytes,1048576,iters,200,ms,28.708769,GBps,7.304918

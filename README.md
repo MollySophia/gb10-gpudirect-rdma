@@ -51,14 +51,21 @@ Each common alternative has trade-offs:
 - `cuMemCreate(HOST_NUMA)` lets the CPU, GPU, and NIC use the same memory, but GPU access can still be slower than a device allocation.
 - `cudaMalloc` plus host staging preserves device-side GEMV performance at the cost of an additional GPU↔host copy.
 
+GPU cacheability and external coherence are separate properties: **cached** means the GPU may retain data in L2, while **coherent** means CPU/NIC accesses maintain or snoop those GPU cache lines. An allocation can therefore be cached but noncoherent.
+
 The following 512 MiB GEMV results provide a concrete comparison. They measure GPU-side effective throughput, not RDMA throughput.
 
-| Allocation | Direct CPU access | Direct NIC registration | 512 MiB GEMV |
-|---|---|---|---:|
-| `cudaMalloc` | No | No | 248.9 GB/s |
-| `cudaMallocManaged` + prefetch | Yes | Not assumed; not used here | 165.5 GB/s |
-| `cudaHostAllocMapped` | Yes | Yes | 228.2 GB/s |
-| `cuMemCreate(HOST_NUMA)` | Yes | Yes | 258.0 GB/s |
+| Allocation / mapping | GPU cache / external coherence | Direct CPU access | Direct NIC registration | 512 MiB GEMV |
+|---|---|---|---|---:|
+| Ordinary `cudaMalloc` | Cached / default non-snooped | No | No | 248.9 GB/s |
+| `cudaMallocManaged` + prefetch | Cached / coherent | Yes | Not assumed; not used here | 165.5 GB/s |
+| `cudaHostAllocMapped` | Host-backed; see the measured L2 behavior below | Yes | Yes | 228.2 GB/s |
+| `cuMemCreate(HOST_NUMA)` | Host-backed; cacheability not directly established here | Yes | Yes | 258.0 GB/s |
+| Custom device dma-buf, default | Cached / noncoherent | Experimental support | Experimental support | 249.1 GB/s |
+| Custom device dma-buf, cached+snoop | Cached / coherent | Experimental support | Experimental support | 163.6 GB/s |
+| Custom device dma-buf, uncached+snoop | Uncached / coherent | Experimental support | Experimental support | 248.9 GB/s |
+
+The three custom rows require this project's allocation interposer and kernel module; they are not stock CUDA capabilities. The host-backed rows are not assigned a cached/uncached PTE label merely from their throughput: mapped host had a much lower measured L2 hit rate in the hot-expert test, while HOST_NUMA cache counters were not collected.
 
 High sequential-read bandwidth does not imply effective hot-data reuse. In a separate sequential scan, device, mapped-host, and HOST_NUMA allocations reached **241.6**, **234.9**, and **233.8 GB/s**, respectively. But with the same production NVFP4 projection kernel and 250 routes repeatedly reading one hot expert, elapsed times were **0.601 ms** for device memory, **4.861 ms** for mapped host, and **4.370 ms** for HOST_NUMA.
 
@@ -428,6 +435,86 @@ sudo env FORCE_UNCACHED=1 ./selftest dual-pf
 
 The same environment variable can be passed to `benchmark` for the pipeline, expert, TP, or KV direct mode. These are experimental allocation controls; the default non-snooped path is unchanged.
 
+### Standard verbs and NCCL adapter
+
+`src/standard_reg.cpp` now maintains a registry of multiple CUDA allocations. A tracked allocation is exported on first use; `cuMemGetHandleForAddressRange` returns a duplicated dma-buf FD, and standard `ibv_reg_mr` calls for tracked addresses are translated to `ibv_reg_dmabuf_mr`. Unregistered addresses continue through the original verbs function. The selftest uses these standard entry points and passes on both CX-7 functions in default and uncached+snoop modes.
+
+`build/libgb10_interpose.so` provides the RM allocation interposer. It should be loaded with `LD_PRELOAD`, rather than relying on a hidden copy inside another shared library. Capture state is thread-local, and each allocation records its own RM client so NCCL proxy threads do not inherit an unrelated client handle.
+
+An experimental NCCL patch is included as `nccl/0001-gb10-dmabuf-adapter.patch`, based on NCCL 2.32.7 commit `351f33fd087e0c4d0cfb99f1c61dc13da7996c28`. With `GB10_NCCL=1`, it:
+
+- enables the dma-buf/GDR capability checks that GB10 does not advertise;
+- replaces NCCL's `cuMemGetHandleForAddressRange` callback with the adapter;
+- tracks both public `ncclMemAlloc` buffers and internal NCCL VMM or legacy CUDA allocations;
+- leaves the peer host's behavior unchanged when `GB10_NCCL` is unset.
+
+Build the patched NCCL and test program:
+
+```bash
+GB10=$PWD
+NCCL=/path/to/nccl
+make -C "$GB10" -j8
+
+git -C "$NCCL" checkout 351f33fd087e0c4d0cfb99f1c61dc13da7996c28
+git -C "$NCCL" apply "$GB10/nccl/0001-gb10-dmabuf-adapter.patch"
+make -C "$NCCL" -j8 src.build GB10_DIR="$GB10" \
+  NVCC_GENCODE='-gencode=arch=compute_121,code=sm_121'
+
+nvcc -O2 -std=c++17 "$GB10/src/nccl_loop.cu" \
+  -I"$NCCL/build/include" -L"$NCCL/build/lib" \
+  -L"$GB10/build" -Xlinker=-rpath-link -Xlinker="$GB10/build" \
+  -lnccl -o "$GB10/build/nccl_loop"
+```
+
+For a two-host test, start rank 0 on Spark with `NCCL_STANDALONE_RANK0=1`, copy its `NCCL_ID_PATH` file to the peer, and start rank 1 within the five-second bootstrap delay. The Spark environment is:
+
+```bash
+GB10_NCCL=1 FORCE_UNCACHED=1 NCCL_ITERS=32 \
+NCCL_STANDALONE_RANK0=1 NCCL_ID_PATH=/tmp/gb10-nccl-id.bin \
+NCCL_SOCKET_IFNAME=enP7s7 \
+LD_PRELOAD="$GB10/build/libgb10_interpose.so" \
+LD_LIBRARY_PATH="$NCCL/build/lib:$GB10/build" \
+"$GB10/build/nccl_loop"
+```
+
+The peer uses the same NCCL build without `GB10_NCCL`, `FORCE_UNCACHED`, or `LD_PRELOAD`. The adapter library must still be in its loader path because the patched NCCL links against it:
+
+```bash
+NCCL_ITERS=32 NCCL_SOCKET_IFNAME=br0 \
+LD_LIBRARY_PATH="$NCCL/build/lib:$GB10/build" \
+./nccl_loop 1 /tmp/gb10-nccl-id.bin
+```
+
+Set `NCCL_REVERSE=1` on both ranks to reverse the transfer. For throughput measurements, `NCCL_BENCH=1` enables 10 warmups followed by a CUDA-event-timed loop; `NCCL_BYTES` selects the message size. This mode does not perform the per-round host validation used by the integrity test. `NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET,REG` should show `NET/IB/.../GDRDMA` on Spark. The tested x86 RTX 4060 Ti peer used host staging, not a custom GPU mapping; its hard 8 MiB memlock limit had to be raised for the NCCL internal host buffers.
+
+The 32-round, 1 MiB-per-round VMM test produced:
+
+| GB10 allocation | Direction | Receiver mismatches | Result |
+|---|---|---:|---|
+| Default cached, no explicit L2 discard | Spark → x86 | 8,125,443 | Fail: stale data |
+| Default cached, no explicit L2 discard | x86 → Spark | 8,126,464 | Fail: stale data |
+| Uncached+snoop | Spark → x86 | 0 | Pass |
+| Uncached+snoop | x86 → Spark | 0 | Pass |
+
+A one-round cached test can pass, so it is not a valid coherence check. The current NCCL adaptation does not insert `discard.global.L2`; use `FORCE_UNCACHED=1` for the validated no-discard NCCL path. Raw output is in `results/nccl-final-vmm-*.log` and `results/nccl-final-vmm-*-debug-*.log`.
+
+Performance was also compared against an unmodified build of the same NCCL commit on both hosts. The direct configuration used patched NCCL on Spark and unmodified NCCL on x86. Higher throughput is better:
+
+| Message | Direction | Stock NCCL | Uncached+snoop direct |
+|---|---|---:|---:|
+| 1 MiB, repeat 2 / 3 | Spark → x86 | 7.30 / 7.41 GB/s | 7.28 / 7.03 GB/s |
+| 16 MiB | Spark → x86 | 9.39 GB/s | 9.32 GB/s |
+| 128 MiB | Spark → x86 | 9.59 GB/s | 9.61 GB/s |
+| 1 MiB, repeat 2 / 3 | x86 → Spark | 8.72 / 9.32 GB/s | 9.17 / 8.85 GB/s |
+| 16 MiB | x86 → Spark | 10.73 GB/s | 10.60 GB/s |
+| 128 MiB | x86 → Spark | 10.88 GB/s | 10.80 GB/s |
+
+There is no consistent NCCL throughput advantage in this streaming test. Large messages are essentially tied, and small-message differences are direction- and run-dependent. The very first stock Spark→x86 1 MiB run reached only 0.879 GB/s, but immediate repetitions reached 7.30 and 7.41 GB/s; it is treated as a cold-start outlier, not as evidence of an 8× improvement. Raw results are retained in `results/nccl-perf-*.log`.
+
+TP-style AllReduce has a more serious limitation. Unmodified NCCL passes the integrity test, but the direct SIMPLE/RING path produces incorrect sums, and forcing LL128 timed out. Forcing `NCCL_PROTO=LL` passed 32 rounds with zero mismatches on both ranks. Thus no representative AllReduce performance advantage is claimed; SIMPLE and LL128 correctness must be fixed first. The test is enabled with `NCCL_ALLREDUCE=1`. Raw logs are in `results/nccl-allreduce-*.log` and `results/nccl-perf-*-allreduce-*.log`.
+
+This remains experimental integration, not legacy `nvidia-peermem` support or an officially supported GPUDirect configuration. The registry covers the known selftest and patched NCCL allocation paths, not arbitrary CUDA suballocators.
+
 ## Two-host tests
 
 The remote host needs only `g++` and libibverbs, not CUDA. The management address, RoCE devices, and GIDs below are examples and must be adapted to the actual environment.
@@ -534,8 +621,8 @@ This demonstrates a local-CPU-free steady-state receive path. It does not claim 
 
 1. **Version-pinned internals.** RM interfaces, kallsyms resolution, lock order, and memory-handle capture are tied to the current driver. Driver or kernel upgrades require renewed validation.
 2. **Root and loadable modules are required.** Production use also needs module signing, security-policy integration, and failure recovery.
-3. **This is not a transparent CUDA allocator.** Capture and export target one known allocation, not a general memory manager. The benchmark uses independent VMM allocations to avoid small-buffer reuse, but it still does not track arbitrary allocations made by a CUDA suballocator.
-4. **Mapping scale is limited.** Each dma-buf currently caches at most two PCI attachments, and the module manages only one exported allocation at a time.
+3. **This is not a transparent CUDA allocator.** The registry supports multiple known allocations and the patched NCCL paths, but it is not a general memory manager and does not track arbitrary allocations made by a CUDA suballocator.
+4. **Mapping scale is limited.** Multiple allocations can remain exported simultaneously, but each dma-buf currently caches at most two PCI attachments.
 5. **The caller owns coherence.** CPU mmap, NIC DMA, and GPU L2 are not transparently coherent in all cases. In particular, discard must never be treated as dirty-data writeback.
 6. **Synchronization is not deeply integrated.** The weight pipeline is sequential RDMA→publish→GEMV; TP allows local GEMM/RDMA overlap. Neither implements double buffering, multiple in-flight buffers, or CUDA graph optimization.
 7. **The network control plane is intentionally simple.** TCP exchange uses IPv4, native byte order, and no authentication, and is intended for a trusted test network. RoCE device names, GIDs, IP addresses, and MTUs must match manually.
@@ -549,6 +636,9 @@ kernel/gb10_p2p.c       RM memdesc, CPU mmap, and dual-PF DMA mappings
 kernel/gb10_uapi.h      Userspace/kernel ioctl ABI
 src/capture.c           RM handle capture during allocation
 src/export.c            Device-allocation-to-dma-buf export
+src/standard_reg.cpp    Multi-allocation CUDA/verbs dma-buf adapter
+src/nccl_loop.cu        Bidirectional, multi-round NCCL integrity test
+nccl/                   Version-pinned NCCL integration patch
 src/discard_l2.cu       GPU L2 discard kernel
 src/rdma.cpp            RC QPs, TCP control plane, and dual-path RDMA READ
 src/server.cpp          Remote read-only matrix, expert, TP partial, and KV data source

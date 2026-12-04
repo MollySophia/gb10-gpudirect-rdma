@@ -1,0 +1,54 @@
+archlinux-epyc:786463:786463 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+archlinux-epyc:786463:786463 [0] NCCL INFO cudaDriverVersion 13050
+archlinux-epyc:786463:786463 [0] NCCL INFO NCCL_SOCKET_IFNAME set to br0
+archlinux-epyc:786463:786463 [0] NCCL INFO NCCL version 2.32.7+cuda13.5
+archlinux-epyc:786463:786463 [0] NCCL INFO NCCL git version unknown unknown
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+
+[2026-12-04 02:08:30] archlinux-epyc:786463:786463 [0] misc/ibvwrap.cc:405 (wrap_ibv_query_port_speed) NCCL WARN Call to ibv_query_port_speed failed with error Operation not supported errno 95
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/IB: [0] rocep129s0:uverbs1:1/RoCE provider=None speed=10000 context=0x56378b5abcc0 pciPath=/sys/devices/pci0000:80/0000:80:01.1/0000:81:00.0 ar=0 oooRqSize=0
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/IB: [1] rocep65s0f0:uverbs0:1/RoCE provider=Mlx5 speed=200000 context=0x56378b5ae540 pciPath=/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0 ar=0 oooRqSize=0
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/IB : Made virtual device [0] name=rocep65s0f0 speed=200000 ndevs=1 rail=-1 plane=-1
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/IB : Made virtual device [1] name=rocep129s0 speed=10000 ndevs=1 rail=-1 plane=-1
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/IB : Using [0]rocep65s0f0:1/RoCE [1]rocep129s0:1/RoCE [RO]; OOB br0:192.168.30.32<0>
+archlinux-epyc:786463:786463 [0] NCCL INFO Initialized NET plugin IB
+archlinux-epyc:786463:786463 [0] NCCL INFO Assigned NET plugin IB to comm
+archlinux-epyc:786463:786463 [0] NCCL INFO RMA/Plugin: Could not find: libnccl-rma.so
+archlinux-epyc:786463:786463 [0] NCCL INFO RMA/Plugin: Initialized plugin 
+archlinux-epyc:786463:786463 [0] NCCL INFO RMA/Plugin: Assigned plugin RMA_IB_PROXY to comm
+archlinux-epyc:786463:786463 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+archlinux-epyc:786463:786463 [0] NCCL INFO Using network IB
+archlinux-epyc:786463:786463 [0] NCCL INFO Loaded NVML from libnvidia-ml.so.1
+archlinux-epyc:786463:786463 [0] NCCL INFO [Rank 1] ncclCommInitRank comm 0x56378557e220 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId c1000 commId 0xf5371931d910950b - Init START
+archlinux-epyc:786463:786463 [0] NCCL INFO RAS client listening socket at ::1<28028>
+archlinux-epyc:786463:786463 [0] NCCL INFO CUDA did not report clique information for device 0 (cuDeviceGetCliqueCount returned 801)
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/GIN_IB_GDAKI : GPU Direct RDMA Disabled for HCA 0 'rocep65s0f0'
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Disabled for HCA 0 'rocep65s0f0'
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/RMA_IB_PROXY : GPU Direct RDMA Disabled for HCA 1 'rocep129s0'
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/IB : GPU Direct RDMA Disabled for HCA 0 'rocep65s0f0'
+archlinux-epyc:786463:786463 [0] NCCL INFO NET/IB : GPU Direct RDMA Disabled for HCA 1 'rocep129s0'
+archlinux-epyc:786463:786463 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is 0-7,64-71. (GPU affinity = 0-7,64-71 ; CPU affinity = 0-127).
+archlinux-epyc:786463:786463 [0] NCCL INFO Rank 1: 2 Net devices
+archlinux-epyc:786463:786463 [0] NCCL INFO Rank 1: 0 CollNet devices
+archlinux-epyc:786463:786463 [0] NCCL INFO comm 0x56378557e220 rank 1 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+archlinux-epyc:786463:786463 [0] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] 0/-1/-1->1->-1
+archlinux-epyc:786463:786463 [0] NCCL INFO P2P Chunksize set to 131072
+archlinux-epyc:786463:786463 [0] NCCL INFO Simple Buffer Size set to 4194304
+archlinux-epyc:786463:786463 [0] NCCL INFO Tuning P2P operations with maxP2pPeers = 2
+archlinux-epyc:786463:786463 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+archlinux-epyc:786463:786463 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 0 isAllCudaP2p 1
+archlinux-epyc:786463:786520 [0] NCCL INFO [Proxy Service] Device 0 CPU core 1
+archlinux-epyc:786463:786520 [0] NCCL INFO proxy listening socket at 192.168.30.32<58141>
+archlinux-epyc:786463:786521 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 2
+archlinux-epyc:786463:786463 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+archlinux-epyc:786463:786463 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+archlinux-epyc:786463:786463 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 1 p2p channels per peer
+archlinux-epyc:786463:786463 [0] NCCL INFO Rank 1 RMA strides: baseStride 0 userCtxStride 1 defaultUserStride 1 networkRmaSupport 0 (crossNic 1 contiguousRanksPerHost 1 numRmaCtx 1)
+archlinux-epyc:786463:786463 [0] NCCL INFO symmetricSupport 0, cuMemEnable 1, globalGinSupport 0, cuMemGdrSupport 0, contiguousRanksPerHost 1, crossNicSupport 1
+archlinux-epyc:786463:786463 [0] NCCL INFO ncclCommInitRank comm 0x56378557e220 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId c1000 commId 0xf5371931d910950b - Init COMPLETE
+archlinux-epyc:786463:786463 [0] NCCL INFO Init timings - ncclCommInitRank: rank 1 nranks 2 total 4.66 (kernels 0.26, alloc 0.03, bootstrap 4.36, allgathers 0.00, topo 0.01, graphs 0.00, connections 0.00, rest 0.00)
+archlinux-epyc:786463:786522 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 2
+archlinux-epyc:786463:786463 [0] NCCL INFO Channel 01/1 : 0[0] -> 1[0] [receive] via NET/IB/0/Shared
+archlinux-epyc:786463:786520 [0] NCCL INFO NET/IB: ncclIbResiliencyInit: Resiliency is disabled on the recv communicator (comm=0x7fd60000e000)
+archlinux-epyc:786463:786520 [0] NCCL INFO NET/IB: ncclIbRecvCommInit: Receive work requests will be posted on-demand
+archlinux-epyc:786463:786520 [0] NCCL INFO NET/IB: ncclIbReceiverQpsCreateToRts: QP created: port=1 dev=0 devName=rocep65s0f0 ndevs=2 nmdevs=2 qp_num=1822 pkey=0 pd=0x7fd60000d6d0 oooRq=0

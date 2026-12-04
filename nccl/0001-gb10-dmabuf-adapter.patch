@@ -1,0 +1,260 @@
+diff --git a/src/Makefile b/src/Makefile
+index d010e24..f127bfd 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -100,6 +100,12 @@ BINOBJ     := $(BINSRCFILES:%.cc=$(OBJDIR)/%.o) $(OBJDIR)/ras/ras_param_client.o
+ PARAMBINOBJ     := $(PARAMBINSRCFILES:%.cc=$(OBJDIR)/%.o)
+ DEPFILES   := $(LIBOBJ:%.o=%.d) $(BINOBJ:%.o=%.d) $(PARAMBINOBJ:%.o=%.d)
+ LDFLAGS    += -L${CUDA_LIB} -l$(CUDARTLIB) -lpthread -lrt -ldl
++ifneq ($(GB10_DIR),)
++CXXFLAGS   += -I$(GB10_DIR)/src
++LIBOBJ     += $(GB10_DIR)/build/standard_reg.o $(GB10_DIR)/build/export.o
++GB10_LDFLAGS = -L$(GB10_DIR)/build -Wl,-rpath-link,$(GB10_DIR)/build -lgb10_interpose -lcuda -libverbs
++LDFLAGS    += $(GB10_LDFLAGS)
++endif
+ INCPLUGIN  := include/plugin
+ 
+ DEVMANIFEST := $(BUILDDIR)/obj/device/manifest
+@@ -190,7 +196,7 @@ $(BINDIR)/$(BINNAME): $(BINOBJ)
+ $(BINDIR)/$(PARAMBIN): $(PARAMBINOBJ) $(LIBDIR)/$(LIBTARGET)
+ 	@printf "Linking    %-35s > %s\n" $(PARAMBIN) $@
+ 	mkdir -p $(BINDIR)
+-	$(CXX) $(CXXFLAGS) $< -o $@ -L$(LIBDIR) -lnccl -L${CUDA_LIB} -l$(CUDARTLIB) -lpthread -lrt -ldl
++	$(CXX) $(CXXFLAGS) $< -o $@ -L$(LIBDIR) -lnccl -L${CUDA_LIB} -l$(CUDARTLIB) -lpthread -lrt -ldl $(GB10_LDFLAGS)
+ 
+ $(PKGDIR)/nccl.pc : nccl.pc.in
+ 	mkdir -p $(PKGDIR)
+diff --git a/src/allocator.cc b/src/allocator.cc
+index e2122fc..a4e8558 100644
+--- a/src/allocator.cc
++++ b/src/allocator.cc
+@@ -10,6 +10,61 @@
+ #include "group.h"
+ #include "nvtx.h"
+ #include "utils.h"
++#include "standard_reg.h"
++
++extern "C" void gpudirect_capture_alloc(int enabled);
++extern "C" void gpudirect_get_alloc(uint32_t *client, uint32_t *memory);
++
++namespace {
++
++bool gb10NcclEnabled() {
++  return getenv("GB10_NCCL") != nullptr;
++}
++
++struct Gb10CaptureGuard {
++  Gb10CaptureGuard(bool enable) : enabled(enable) {
++    if (enabled) gpudirect_capture_alloc(1);
++  }
++  ~Gb10CaptureGuard() {
++    if (enabled) gpudirect_capture_alloc(0);
++  }
++  bool enabled;
++};
++
++ncclResult_t gb10TrackAllocation(void* ptr, size_t size) {
++  uint32_t client, memory;
++  gpudirect_get_alloc(&client, &memory);
++  return gb10_verbs_track(reinterpret_cast<uintptr_t>(ptr), size, client, memory) == 0
++         ? ncclSuccess : ncclInvalidUsage;
++}
++
++}
++
++void gb10NcclCaptureBegin() {
++  if (gb10NcclEnabled()) gpudirect_capture_alloc(1);
++}
++
++void gb10NcclCaptureEnd() {
++  if (gb10NcclEnabled()) gpudirect_capture_alloc(0);
++}
++
++ncclResult_t gb10NcclTrackAllocation(void* ptr, size_t size) {
++  return gb10NcclEnabled() ? gb10TrackAllocation(ptr, size) : ncclSuccess;
++}
++
++void gb10NcclUnregisterAllocation(void* ptr) {
++  if (ptr && gb10NcclEnabled()) gb10_verbs_unregister(reinterpret_cast<uintptr_t>(ptr));
++}
++
++ncclResult_t gb10NcclCudaMalloc(void** ptr, size_t size) {
++  if (!gb10NcclEnabled()) {
++    CUDACHECK(cudaMalloc(ptr, size));
++    return ncclSuccess;
++  }
++  Gb10CaptureGuard capture(true);
++  CUDACHECK(cudaMalloc(ptr, size));
++  return gb10TrackAllocation(*ptr, size);
++}
+ 
+ NCCL_PARAM(ShadowMempoolMaxSize, "SHADOW_MEMPOOL_MAX_SIZE", 1LL << 30);
+ 
+@@ -17,6 +72,8 @@ NCCL_API(ncclResult_t, ncclMemAlloc, void** ptr, size_t size);
+ ncclResult_t ncclMemAlloc(void** ptr, size_t size) {
+   NCCL_NVTX3_FUNC_RANGE;
+   ncclResult_t ret = ncclSuccess;
++  Gb10CaptureGuard capture(gb10NcclEnabled());
++  size_t trackedSize = size;
+ 
+ #if CUDART_VERSION >= 11030
+   size_t memGran = 0;
+@@ -53,6 +110,7 @@ ncclResult_t ncclMemAlloc(void** ptr, size_t size) {
+     if (flag) memprop.allocFlags.gpuDirectRDMACapable = 1;
+     CUCHECK(cuMemGetAllocationGranularity(&memGran, &memprop, CU_MEM_ALLOC_GRANULARITY_RECOMMENDED));
+     ALIGN_SIZE(handleSize, memGran);
++    trackedSize = handleSize;
+ 
+ #if CUDART_VERSION >= 12030
+     if (requestedHandleTypes & CU_MEM_HANDLE_TYPE_FABRIC) {
+@@ -94,6 +152,8 @@ fallback:
+   CUDACHECKGOTO(cudaMalloc(ptr, size), ret, fail);
+ 
+ exit:
++  if (ret == ncclSuccess && gb10NcclEnabled() && ptr && *ptr)
++    ret = gb10TrackAllocation(*ptr, trackedSize);
+   return ret;
+ fail:
+   goto exit;
+@@ -105,6 +165,9 @@ ncclResult_t ncclMemFree(void* ptr) {
+   ncclResult_t ret = ncclSuccess;
+   int saveDevice;
+ 
++  if (ptr && gb10NcclEnabled())
++    gb10_verbs_unregister(reinterpret_cast<uintptr_t>(ptr));
++
+   CUDACHECK(cudaGetDevice(&saveDevice));
+ #if CUDART_VERSION >= 11030
+   CUdevice ptrDev = 0;
+diff --git a/src/include/alloc.h b/src/include/alloc.h
+index 2749b74..0127db7 100644
+--- a/src/include/alloc.h
++++ b/src/include/alloc.h
+@@ -242,6 +242,12 @@ ncclResult_t ncclReallocDebug(T** ptr, size_t oldNelem, size_t nelem, const char
+ #include <cuda.h>
+ #include "cudawrap.h"
+ 
++void gb10NcclCaptureBegin();
++void gb10NcclCaptureEnd();
++ncclResult_t gb10NcclTrackAllocation(void* ptr, size_t size);
++void gb10NcclUnregisterAllocation(void* ptr);
++ncclResult_t gb10NcclCudaMalloc(void** ptr, size_t size);
++
+ // Helper function to map memory and set access permissions for a device
+ static inline ncclResult_t ncclCuMemMapAndSetAccess(void* ptr, size_t size, CUmemGenericAllocationHandle handle,
+                                                     int cudaDev) {
+@@ -331,7 +337,16 @@ static inline ncclResult_t ncclCuMemAlloc(void** ptr, CUmemGenericAllocationHand
+   CUCHECK(cuMemGetAllocationGranularity(&granularity, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
+   ALIGN_SIZE(size, granularity);
+   /* Allocate the physical memory on the device */
+-  CUCHECK(cuMemCreate(&handle, size, &prop, 0));
++  gb10NcclCaptureBegin();
++  CUresult createResult = cuMemCreate(&handle, size, &prop, 0);
++  gb10NcclCaptureEnd();
++  if (createResult != CUDA_SUCCESS) {
++    const char* errStr;
++    (void)pfn_cuGetErrorString(createResult, &errStr);
++    WARN("Cuda failure %d '%s'", createResult, errStr);
++    printCudaDriverErrorHint(createResult);
++    return ncclUnhandledCudaError;
++  }
+   /* Reserve a virtual address range */
+   CUCHECK(cuMemAddressReserve((CUdeviceptr*)ptr, size, granularity, 0, 0));
+   /* Map the virtual address range to the physical allocation and set access permissions */
+@@ -342,11 +357,13 @@ static inline ncclResult_t ncclCuMemAlloc(void** ptr, CUmemGenericAllocationHand
+   if (manager != nullptr) {
+     ncclMemTrack(manager, *ptr, size, handle, type, memType);
+   }
++  NCCLCHECK(gb10NcclTrackAllocation(*ptr, size));
+   return result;
+ }
+ 
+ static inline ncclResult_t ncclCuMemFree(void* ptr, struct ncclMemManager* manager, int numSegments = 1) {
+   if (ptr == NULL) return ncclSuccess;
++  gb10NcclUnregisterAllocation(ptr);
+   ncclResult_t result = ncclSuccess;
+   size_t totalSize = 0;
+   struct ncclMemUntrackInfo info = {};
+@@ -482,7 +499,7 @@ ncclResult_t ncclCudaMallocDebug(T** ptr, size_t nelem, const char* file, int li
+       NCCLCHECKGOTO(ncclCuMemAlloc((void**)ptr, NULL, ncclCuMemHandleType, nelem * ncclSizeOfT<T>(), manager, memType),
+                     result, finish);
+     } else {
+-      CUDACHECKGOTO(cudaMalloc(ptr, nelem * ncclSizeOfT<T>()), result, finish);
++      NCCLCHECKGOTO(gb10NcclCudaMalloc((void**)ptr, nelem * ncclSizeOfT<T>()), result, finish);
+     }
+   }
+ finish:
+@@ -510,7 +527,7 @@ ncclResult_t ncclCudaCallocDebug(T** ptr, size_t nelem, const char* file, int li
+       NCCLCHECKGOTO(ncclCuMemAlloc((void**)ptr, NULL, ncclCuMemHandleType, nelem * ncclSizeOfT<T>(), manager, memType),
+                     result, finish);
+     } else {
+-      CUDACHECKGOTO(cudaMalloc(ptr, nelem * ncclSizeOfT<T>()), result, finish);
++      NCCLCHECKGOTO(gb10NcclCudaMalloc((void**)ptr, nelem * ncclSizeOfT<T>()), result, finish);
+     }
+     CUDACHECKGOTO(cudaMemsetAsync(*ptr, 0, nelem * ncclSizeOfT<T>(), stream), result, finish);
+     CUDACHECKGOTO(cudaStreamSynchronize(stream), result, finish);
+@@ -539,7 +556,7 @@ ncclResult_t ncclCudaCallocAsyncDebug(T** ptr, size_t nelem, cudaStream_t stream
+       NCCLCHECKGOTO(ncclCuMemAlloc((void**)ptr, NULL, ncclCuMemHandleType, nelem * ncclSizeOfT<T>(), manager, memType),
+                     result, finish);
+     } else {
+-      CUDACHECKGOTO(cudaMalloc(ptr, nelem * ncclSizeOfT<T>()), result, finish);
++      NCCLCHECKGOTO(gb10NcclCudaMalloc((void**)ptr, nelem * ncclSizeOfT<T>()), result, finish);
+     }
+     CUDACHECKGOTO(cudaMemsetAsync(*ptr, 0, nelem * ncclSizeOfT<T>(), stream), result, finish);
+   }
+@@ -597,6 +614,7 @@ ncclResult_t ncclCudaFree(T* ptr, struct ncclMemManager* manager, int numSegment
+   cudaStreamCaptureMode mode = cudaStreamCaptureModeRelaxed;
+   TRACE(NCCL_ALLOC, "Cuda Free pointer %p", ptr);
+   CUDACHECK(cudaThreadExchangeStreamCaptureMode(&mode));
++  gb10NcclUnregisterAllocation((void*)ptr);
+   if (ncclCuMemEnable()) {
+     NCCLCHECKGOTO(ncclCuMemFree((void*)ptr, manager, numSegments), result, finish);
+   } else {
+diff --git a/src/init.cc b/src/init.cc
+index 510f345..1b31b6d 100644
+--- a/src/init.cc
++++ b/src/init.cc
+@@ -475,6 +475,7 @@ static ncclResult_t dmaBufSupported(struct ncclComm* comm) {
+   if (ncclParamDmaBufEnable() == 0 || comm->ncclNet->regMrDmaBuf == NULL || ncclCudaLibraryInit() != ncclSuccess) {
+     return ncclInternalError;
+   }
++  if (getenv("GB10_NCCL")) return ncclSuccess;
+ #if CUDA_VERSION >= 11070
+   int flag = 0;
+   CUdevice dev;
+diff --git a/src/misc/cudawrap.cc b/src/misc/cudawrap.cc
+index 8c51928..bd5bff2 100644
+--- a/src/misc/cudawrap.cc
++++ b/src/misc/cudawrap.cc
+@@ -13,6 +13,7 @@
+ #include "device.h"
+ #include "nvmlwrap.h"
+ #include <cstdio>
++#include <cstdlib>
+ #include <mutex>
+ 
+ // This env var (NCCL_CUMEM_ENABLE) toggles cuMem API usage
+@@ -316,6 +317,8 @@ static ncclResult_t cudaPfnFuncLoader(void) {
+   LOAD_SYM(cuPointerSetAttribute, 6000, 1);
+ #if CUDA_VERSION >= 11070
+   LOAD_SYM(cuMemGetHandleForAddressRange, 11070, 1); // DMA-BUF support
++  if (getenv("GB10_NCCL"))
++    pfn_cuMemGetHandleForAddressRange = cuMemGetHandleForAddressRange;
+ #endif
+ #if CUDA_VERSION >= 13030
+ /* Logical endpoint support */
+diff --git a/src/plugin/net.cc b/src/plugin/net.cc
+index c06fc76..2706551 100644
+--- a/src/plugin/net.cc
++++ b/src/plugin/net.cc
+@@ -462,6 +462,10 @@ fail:
+ }
+ 
+ ncclResult_t ncclGpuGdrSupport(struct ncclComm* comm, int* gdrSupport) {
++  if (getenv("GB10_NCCL")) {
++    *gdrSupport = 1;
++    return ncclSuccess;
++  }
+   constexpr int GPU_BUF_SIZE = 2 * 1024 * 1024;
+ #if CUDART_VERSION >= 11030
+   // In CUDA 11.3 and later we can now query the cudaDevAttrGPUDirectRDMASupported attribute

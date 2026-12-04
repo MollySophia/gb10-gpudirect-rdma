@@ -1,0 +1,15 @@
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c00008c
+Snooped allocation: attr=0x1a000200 attr2=0x8 uncached=1
+RM allocation class=0x3e object=0x5c00008e
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: skipped (snoop)
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+Initial RDMA READ: GPU pattern verified
+cuFlushGPUDirectRDMAWrites: 0
+discard.global.L2: skipped (snoop)
+RDMA WRITE + CUDA readback: 2097152 bytes verified
+RDMA READ + host verification: 2097152 bytes verified
+multi_export,buffers,2,result,PASS
